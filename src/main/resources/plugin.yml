@@ -1,0 +1,4 @@
+name: AshenPass
+version: '1.0'
+main: me.ltommi.ashenPass.Main
+api-version: '1.21'
