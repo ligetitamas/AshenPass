@@ -7,10 +7,10 @@ import me.ltommi.ashenPass.utils.quest.QuestDefinition;
 import me.ltommi.ashenPass.utils.quest.QuestType;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
-import org.bukkit.event.block.BlockBreakEvent;
+import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDeathEvent;
 
-public class EntityDeathListener {
+public class EntityDeathListener implements Listener {
     @EventHandler
     public void onBlockBreak(EntityDeathEvent event) {
         Player player = event.getEntity().getKiller();

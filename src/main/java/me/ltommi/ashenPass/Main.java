@@ -3,6 +3,7 @@ package me.ltommi.ashenPass;
 import me.ltommi.ashenPass.listeners.cache.PlayerJoinListener;
 import me.ltommi.ashenPass.listeners.cache.PlayerQuitListener;
 import me.ltommi.ashenPass.listeners.quest.BlockBreakListener;
+import me.ltommi.ashenPass.listeners.quest.PlayerFishListener;
 import me.ltommi.ashenPass.utils.player.PlayerCache;
 import org.bukkit.plugin.java.JavaPlugin;
 
@@ -36,6 +37,7 @@ public final class Main extends JavaPlugin {
         getServer().getPluginManager().registerEvents(new PlayerQuitListener(), this);
 
         getServer().getPluginManager().registerEvents(new BlockBreakListener(), this);
+        getServer().getPluginManager().registerEvents(new PlayerFishListener(), this);
 
 
 
