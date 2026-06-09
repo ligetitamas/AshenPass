@@ -1,0 +1,55 @@
+package me.ltommi.ashenPass.utils;
+
+import me.ltommi.ashenPass.Main;
+import me.ltommi.ashenPass.utils.quest.QuestDefinition;
+import me.ltommi.ashenPass.utils.quest.QuestType;
+import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.configuration.file.FileConfiguration;
+import org.bukkit.configuration.file.YamlConfiguration;
+
+import java.io.File;
+import java.util.List;
+import java.util.Set;
+
+public class ConfigLoader {
+    public static QuestDefinition getDailyQuest(String id){
+        File file = new File(Main.getInstance().getDataFolder(), "dailyQuests.yml");
+        FileConfiguration questsConfig = YamlConfiguration.loadConfiguration(file);
+        ConfigurationSection questSection = questsConfig.getConfigurationSection("quests."+id);
+
+        QuestDefinition quest = new QuestDefinition(
+                id,
+                QuestType.valueOf(questSection.getString("type")),
+                questSection.getString("target"),
+                questSection.getInt("amount"),
+                questSection.getInt("xp"),
+                questSection.getInt("money")
+        );
+
+        return quest;
+    }
+
+    public static Set<String> getDailyQuestKeys(){
+
+        File file = new File(Main.getInstance().getDataFolder(), "dailyQuests.yml");
+        FileConfiguration questsConfig = YamlConfiguration.loadConfiguration(file);
+        ConfigurationSection section = questsConfig.getConfigurationSection("quests");
+
+        return section.getKeys(false);
+    }
+    public static void saveDailyQuest(String id){
+        FileConfiguration config = Main.getInstance().getConfig();
+
+        List<String> quests = config.getStringList("daily-quests.quests");
+
+        quests.add(id);
+
+        config.set("daily-quests.quests", quests);
+        Main.getInstance().saveConfig();
+    }
+    public static void resetDailyQuests(){
+        FileConfiguration config = Main.getInstance().getConfig();
+        config.set("daily-quests.quests", null);
+        Main.getInstance().saveConfig();
+    }
+}

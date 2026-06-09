@@ -1,0 +1,203 @@
+package me.ltommi.ashenPass;
+
+import com.zaxxer.hikari.HikariConfig;
+import com.zaxxer.hikari.HikariDataSource;
+import me.ltommi.ashenPass.utils.quest.ActiveQuest;
+import me.ltommi.ashenPass.utils.player.PlayerData;
+import me.ltommi.ashenPass.utils.quest.QuestDefinition;
+import org.bukkit.Bukkit;
+
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.*;
+import java.util.logging.Level;
+import java.util.logging.Logger;
+
+public class DatabaseManager {
+
+    private HikariDataSource dataSource;
+
+    public void connect() {
+
+        Logger hikariLogger = Logger.getLogger("com.zaxxer.hikari");
+        hikariLogger.setLevel(Level.WARNING);
+
+        HikariConfig config = new HikariConfig();
+        config.setJdbcUrl("jdbc:mysql://localhost:3306/ashen_mc");
+        config.setUsername("ashen_admin");
+        config.setPassword("AaQr7]OqO-OKm]tqns!qRKGp18!");
+
+        // pool settings
+        config.setMaximumPoolSize(10);
+        config.setMinimumIdle(2);
+        config.setIdleTimeout(30000);
+        config.setMaxLifetime(1800000);
+        config.setConnectionTimeout(10000);
+
+        // mysql optimizations
+        config.addDataSourceProperty("cachePrepStmts", "true");
+        config.addDataSourceProperty("prepStmtCacheSize", "250");
+        config.addDataSourceProperty("prepStmtCacheSqlLimit", "2048");
+        config.addDataSourceProperty("useServerPrepStmts", "true");
+
+        dataSource = new HikariDataSource(config);
+
+        Bukkit.getLogger().info("Connected to database!");
+    }
+
+    public Connection getConnection() throws SQLException {
+        return dataSource.getConnection();
+    }
+
+    public void createTables() {
+        createPlayerTable();
+        createDailyTable();
+    }
+
+    private void createPlayerTable(){
+        String sql = """
+            
+            CREATE TABLE IF NOT EXISTS asahenPass_player_data (
+                id INT AUTO_INCREMENT PRIMARY KEY,
+                player_uuid VARCHAR(64) NOT NULL,
+                pass_xp INT NOT NULL
+            );
+            """;
+
+        try (Connection connection = getConnection();
+             PreparedStatement statement =
+                     connection.prepareStatement(sql)) {
+
+            statement.executeUpdate();
+
+        } catch (SQLException e) {
+            Bukkit.getLogger().info(e.toString());
+        }
+    }
+
+    private void createDailyTable(){
+        String sql = """
+    
+            CREATE TABLE IF NOT EXISTS ashenPass_daily_data (
+                id INT AUTO_INCREMENT PRIMARY KEY,
+                player_uuid VARCHAR(64) NOT NULL,
+                quest_id VARCHAR(64) NOT NULL,
+                progress INT NOT NULL
+            );
+    """;
+
+        try (Connection connection = getConnection();
+             PreparedStatement statement =
+                     connection.prepareStatement(sql)) {
+
+            statement.executeUpdate();
+
+        } catch (SQLException e) {
+            Bukkit.getLogger().info(e.toString());
+        }
+    }
+    public void resetDailyTable(){
+        String sql = "TRUNCATE TABLE ashenPass_daily_data";
+
+        try (Connection connection = getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+
+            statement.executeUpdate();
+
+        } catch (SQLException e) {
+            Bukkit.getLogger().info(e.toString());
+        }
+    }
+
+    public void disconnect() {
+
+        if (dataSource != null && !dataSource.isClosed()) {
+            dataSource.close();
+        }
+
+        Bukkit.getLogger().info("Disconnected database!");
+    }
+
+    public PlayerData loadPlayer(UUID uuid) {
+
+        ArrayList<ActiveQuest> quests = getPlayerDailyProgress(uuid);
+
+        return new PlayerData(uuid, quests);
+    }
+
+    private ArrayList<ActiveQuest> getPlayerDailyProgress(UUID uuid) {
+
+        Map<String, Integer> progressMap = new HashMap<>();
+
+        String sql = "SELECT quest_id, progress FROM ashenPass_daily_data WHERE player_uuid = ?";
+
+        try (Connection connection = getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+
+            statement.setString(1, uuid.toString());
+
+            try (ResultSet rs = statement.executeQuery()) {
+                while (rs.next()) {
+                    String questId = rs.getString("quest_id");
+                    int progress = rs.getInt("progress");
+                    progressMap.put(questId, progress);
+                }
+            }
+
+        } catch (SQLException e) {
+            Bukkit.getLogger().severe("Failed to load daily quests: " + e.getMessage());
+        }
+
+        ArrayList<ActiveQuest> result = new ArrayList<>();
+
+        for (QuestDefinition quest : Main.getInstance().getDailyManager().getDailyQuests()) {
+            int progress = progressMap.getOrDefault(quest.getId(), 0);
+            boolean isCompleted = false;
+
+            if(progress >= quest.getRequiredAmount()){
+                isCompleted = true;
+            }
+
+            result.add(new ActiveQuest(quest, progress, isCompleted));
+        }
+
+        return result;
+    }
+
+    public void savePlayer(PlayerData data) {
+
+        String deleteSql = "DELETE FROM ashenPass_daily_data WHERE player_uuid = ?";
+
+        String insertSql = """
+        INSERT INTO ashenPass_daily_data (player_uuid, quest_id, progress)
+        VALUES (?, ?, ?)
+    """;
+
+        try (Connection connection = getConnection()) {
+
+            try (PreparedStatement delete = connection.prepareStatement(deleteSql)) {
+                delete.setString(1, data.getUuid().toString());
+                delete.executeUpdate();
+            }
+
+            try (PreparedStatement insert = connection.prepareStatement(insertSql)) {
+
+                for (ActiveQuest quest : data.getDailyQuests()) {
+
+                    insert.setString(1, data.getUuid().toString());
+                    insert.setString(2, quest.getQuest().getId());
+                    insert.setInt(3, quest.getProgress());
+
+                    insert.addBatch();
+                }
+
+                insert.executeBatch();
+            }
+
+        } catch (SQLException e) {
+            Bukkit.getLogger().severe("Failed to save player data: " + e.getMessage());
+        }
+    }
+}

@@ -1,17 +1,57 @@
 package me.ltommi.ashenPass;
 
+import me.ltommi.ashenPass.listeners.cache.PlayerJoinListener;
+import me.ltommi.ashenPass.listeners.cache.PlayerQuitListener;
+import me.ltommi.ashenPass.listeners.quest.BlockBreakListener;
+import me.ltommi.ashenPass.utils.player.PlayerCache;
 import org.bukkit.plugin.java.JavaPlugin;
 
 public final class Main extends JavaPlugin {
+    private static Main instance;
+    private DatabaseManager databaseManager;
+    private DailyManager dailyManager;
+    private PlayerCache playerCache;
 
     @Override
     public void onEnable() {
-        // Plugin startup logic
+        saveDefaultConfig();
+        saveResource("dailyQuests.yml", false);
 
+        instance = this;
+
+        databaseManager = new DatabaseManager();
+        databaseManager.connect();
+        databaseManager.createTables();
+
+        dailyManager = new DailyManager();
+        dailyManager.loadQuests();
+
+        playerCache = new PlayerCache();
+
+        VaultEconomy.init(this);
+
+        getServer().getPluginManager().registerEvents(new PlayerJoinListener(), this);
+        getServer().getPluginManager().registerEvents(new PlayerQuitListener(), this);
+
+        getServer().getPluginManager().registerEvents(new BlockBreakListener(), this);
+
+        getLogger().info("AshenPass enabled");
     }
 
     @Override
     public void onDisable() {
-        // Plugin shutdown logic
+        databaseManager.disconnect();
+    }
+
+    public static Main getInstance() {
+        return instance;
+    }
+
+    public DatabaseManager getDatabaseManager() {
+        return databaseManager;
+    }
+    public DailyManager getDailyManager(){ return dailyManager;}
+    public PlayerCache getPlayerCache(){
+        return playerCache;
     }
 }
