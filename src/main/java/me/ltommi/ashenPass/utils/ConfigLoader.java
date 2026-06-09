@@ -19,6 +19,7 @@ public class ConfigLoader {
 
         QuestDefinition quest = new QuestDefinition(
                 id,
+                questSection.getString("icon"),
                 QuestType.valueOf(questSection.getString("type")),
                 questSection.getString("target"),
                 questSection.getInt("amount"),

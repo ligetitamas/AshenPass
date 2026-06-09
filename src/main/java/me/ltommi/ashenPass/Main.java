@@ -30,10 +30,14 @@ public final class Main extends JavaPlugin {
 
         VaultEconomy.init(this);
 
+        this.getCommand("pass").setExecutor(new PassCommand());
+
         getServer().getPluginManager().registerEvents(new PlayerJoinListener(), this);
         getServer().getPluginManager().registerEvents(new PlayerQuitListener(), this);
 
         getServer().getPluginManager().registerEvents(new BlockBreakListener(), this);
+
+
 
         getLogger().info("AshenPass enabled");
     }

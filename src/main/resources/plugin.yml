@@ -2,3 +2,7 @@ name: AshenPass
 version: '1.0'
 main: me.ltommi.ashenPass.Main
 api-version: '1.21'
+commands:
+  pass:
+    description: Pass related commands
+    usage: /<command>
