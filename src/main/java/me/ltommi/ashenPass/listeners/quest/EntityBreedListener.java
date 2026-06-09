@@ -32,7 +32,5 @@ public class EntityBreedListener implements Listener {
             activeQuest.incrementProgress(player);
 
         }
-
-
     }
 }
