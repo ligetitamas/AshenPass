@@ -54,6 +54,7 @@ public class DatabaseManager {
     public void createTables() {
         createPlayerTable();
         createDailyTable();
+        createWeeklyTable();
     }
 
     private void createPlayerTable(){
@@ -111,6 +112,41 @@ public class DatabaseManager {
         }
     }
 
+    private void createWeeklyTable(){
+        String sql = """
+    
+            CREATE TABLE IF NOT EXISTS ashenPass_weekly_data (
+                id INT AUTO_INCREMENT PRIMARY KEY,
+                player_uuid VARCHAR(64) NOT NULL,
+                quest_id VARCHAR(64) NOT NULL,
+                progress INT NOT NULL
+            );
+    """;
+
+        try (Connection connection = getConnection();
+             PreparedStatement statement =
+                     connection.prepareStatement(sql)) {
+
+            statement.executeUpdate();
+
+        } catch (SQLException e) {
+            Bukkit.getLogger().info(e.toString());
+        }
+    }
+
+    public void resetWeeklyTable(){
+        String sql = "TRUNCATE TABLE ashenPass_weekly_data";
+
+        try (Connection connection = getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+
+            statement.executeUpdate();
+
+        } catch (SQLException e) {
+            Bukkit.getLogger().info(e.toString());
+        }
+    }
+
     public void disconnect() {
 
         if (dataSource != null && !dataSource.isClosed()) {
@@ -122,9 +158,20 @@ public class DatabaseManager {
 
     public PlayerData loadPlayer(UUID uuid) {
 
-        ArrayList<ActiveQuest> quests = getPlayerDailyProgress(uuid);
+        ArrayList<ActiveQuest> dailyQuests = getPlayerDailyProgress(uuid);
+        ArrayList<ActiveQuest> weeklyQuests = getPlayerWeeklyProgress(uuid);
+        ArrayList<QuestDefinition> weeklyCompletedQuests = new ArrayList<>();
+        ActiveQuest weeklyActiveQuest = null;
+        for(ActiveQuest quest : weeklyQuests){
+            if(!quest.isCompleted()){
+                weeklyActiveQuest = quest;
+            }
+            else{
+                weeklyCompletedQuests.add(quest.getQuest());
+            }
+        }
 
-        return new PlayerData(uuid, quests);
+        return new PlayerData(uuid, dailyQuests, weeklyCompletedQuests, weeklyActiveQuest);
     }
 
     private ArrayList<ActiveQuest> getPlayerDailyProgress(UUID uuid) {
@@ -166,8 +213,53 @@ public class DatabaseManager {
         return result;
     }
 
-    public void savePlayer(PlayerData data) {
+    private ArrayList<ActiveQuest> getPlayerWeeklyProgress(UUID uuid){
+        Map<String, Integer> progressMap = new HashMap<>();
 
+        String sql = "SELECT quest_id, progress FROM ashenPass_weekly_data WHERE player_uuid = ?";
+
+        try (Connection connection = getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+
+            statement.setString(1, uuid.toString());
+
+            try (ResultSet rs = statement.executeQuery()) {
+                while (rs.next()) {
+                    String questId = rs.getString("quest_id");
+                    int progress = rs.getInt("progress");
+                    progressMap.put(questId, progress);
+                }
+            }
+
+        } catch (SQLException e) {
+            Bukkit.getLogger().severe("Failed to load daily quests: " + e.getMessage());
+        }
+
+        ArrayList<ActiveQuest> result = new ArrayList<>();
+
+        for (Map.Entry<String, Integer> entry : progressMap.entrySet()) {
+            QuestDefinition quest = Main.getInstance().getWeeklyManager().getQuestById(entry.getKey());
+
+            boolean isCompleted = false;
+
+            if (entry.getValue() >= quest.getRequiredAmount()) {
+                isCompleted = true;
+            }
+
+            ActiveQuest activeQuest = new ActiveQuest(quest, entry.getValue(), isCompleted);
+
+            result.add(activeQuest);
+        }
+
+        return result;
+    }
+
+    public void savePlayer(PlayerData data) {
+        saveDailyProgress(data);
+        saveWeeklyProgress(data);
+
+    }
+    private void saveDailyProgress(PlayerData data){
         String deleteSql = "DELETE FROM ashenPass_daily_data WHERE player_uuid = ?";
 
         String insertSql = """
@@ -186,6 +278,48 @@ public class DatabaseManager {
 
                 for (ActiveQuest quest : data.getDailyQuests()) {
 
+                    insert.setString(1, data.getUuid().toString());
+                    insert.setString(2, quest.getQuest().getId());
+                    insert.setInt(3, quest.getProgress());
+
+                    insert.addBatch();
+                }
+
+                insert.executeBatch();
+            }
+
+        } catch (SQLException e) {
+            Bukkit.getLogger().severe("Failed to save player data: " + e.getMessage());
+        }
+    }
+    private void saveWeeklyProgress(PlayerData data){
+        String deleteSql = "DELETE FROM ashenPass_weekly_data WHERE player_uuid = ?";
+
+        String insertSql = """
+        INSERT INTO ashenPass_weekly_data (player_uuid, quest_id, progress)
+        VALUES (?, ?, ?)
+    """;
+
+        try (Connection connection = getConnection()) {
+
+            try (PreparedStatement delete = connection.prepareStatement(deleteSql)) {
+                delete.setString(1, data.getUuid().toString());
+                delete.executeUpdate();
+            }
+
+            try (PreparedStatement insert = connection.prepareStatement(insertSql)) {
+
+                for (QuestDefinition quest : data.getWeeklyCompletedQuests()) {
+
+                    insert.setString(1, data.getUuid().toString());
+                    insert.setString(2, quest.getId());
+                    insert.setInt(3, quest.getRequiredAmount());
+
+                    insert.addBatch();
+                }
+
+                if(data.getWeeklyActiveQuest() != null){
+                    ActiveQuest quest = data.getWeeklyActiveQuest();
                     insert.setString(1, data.getUuid().toString());
                     insert.setString(2, quest.getQuest().getId());
                     insert.setInt(3, quest.getProgress());

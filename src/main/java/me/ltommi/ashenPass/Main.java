@@ -12,12 +12,14 @@ public final class Main extends JavaPlugin {
     private static Main instance;
     private DatabaseManager databaseManager;
     private DailyManager dailyManager;
+    private WeeklyManager weeklyManager;
     private PlayerCache playerCache;
 
     @Override
     public void onEnable() {
         saveDefaultConfig();
         saveResource("dailyQuests.yml", false);
+        saveResource("weeklyQuests.yml", false);
 
         instance = this;
 
@@ -27,6 +29,9 @@ public final class Main extends JavaPlugin {
 
         dailyManager = new DailyManager();
         dailyManager.loadQuests();
+
+        weeklyManager = new WeeklyManager();
+        weeklyManager.loadQuests();
 
         playerCache = new PlayerCache();
 
@@ -61,6 +66,7 @@ public final class Main extends JavaPlugin {
         return databaseManager;
     }
     public DailyManager getDailyManager(){ return dailyManager;}
+    public WeeklyManager getWeeklyManager(){ return weeklyManager;}
     public PlayerCache getPlayerCache(){
         return playerCache;
     }

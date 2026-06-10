@@ -1,7 +1,9 @@
 package me.ltommi.ashenPass.menus;
 
 import dev.triumphteam.gui.guis.Gui;
+import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryAction;
+import org.bukkit.event.inventory.InventoryClickEvent;
 
 public class MenuUtils {
     public static void lockGui(Gui gui){
@@ -25,5 +27,11 @@ public class MenuUtils {
                 }
             }
         });
+    }
+    public static boolean isPureLeftClick(InventoryClickEvent event) {
+        if (event.getClick() == ClickType.LEFT || event.getClick() != ClickType.DOUBLE_CLICK){
+            return true;
+        }
+        return false;
     }
 }

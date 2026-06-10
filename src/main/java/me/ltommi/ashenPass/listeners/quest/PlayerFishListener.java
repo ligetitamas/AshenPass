@@ -30,7 +30,16 @@ public class PlayerFishListener implements Listener {
             if (quest.getType() != QuestType.CATCH_FISH) continue;
 
             activeQuest.incrementProgress(player);
+        }
 
+        if(data.getWeeklyActiveQuest() != null){
+            ActiveQuest activeQuest = data.getWeeklyActiveQuest();
+
+            QuestDefinition quest = activeQuest.getQuest();
+
+            if (quest.getType() != QuestType.CATCH_FISH) return;
+
+            activeQuest.incrementProgress(player);
         }
     }
 }

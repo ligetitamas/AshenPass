@@ -35,10 +35,27 @@ public class EnchantItemListener implements Listener {
             if (quest.getTarget().equals("ANY") ){
                 activeQuest.incrementProgress(player);
             }
-            else if(event.getEnchantsToAdd().containsKey(Registry.ENCHANTMENT.get(NamespacedKey.minecraft(quest.getTarget().toLowerCase())))){
+            else if(enchants.containsKey(Registry.ENCHANTMENT.get(NamespacedKey.minecraft(quest.getTarget().toLowerCase())))){
                 activeQuest.incrementProgress(player);
             }
         }
+        if(data.getWeeklyActiveQuest() != null){
+            ActiveQuest activeQuest = data.getWeeklyActiveQuest();
+
+            QuestDefinition quest = activeQuest.getQuest();
+
+            if (quest.getType() != QuestType.ENCHANT) return;
+
+            Map<Enchantment, Integer> enchants = event.getEnchantsToAdd();
+
+            if (quest.getTarget().equals("ANY") ){
+                activeQuest.incrementProgress(player);
+            }
+            else if(enchants.containsKey(Registry.ENCHANTMENT.get(NamespacedKey.minecraft(quest.getTarget().toLowerCase())))){
+                activeQuest.incrementProgress(player);
+            }
+        }
+
     }
 
 }

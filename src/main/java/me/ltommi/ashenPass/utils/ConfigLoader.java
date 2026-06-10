@@ -3,11 +3,15 @@ package me.ltommi.ashenPass.utils;
 import me.ltommi.ashenPass.Main;
 import me.ltommi.ashenPass.utils.quest.QuestDefinition;
 import me.ltommi.ashenPass.utils.quest.QuestType;
+import org.bukkit.Bukkit;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.configuration.file.YamlConfiguration;
 
 import java.io.File;
+import java.time.DayOfWeek;
+import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
@@ -38,6 +42,29 @@ public class ConfigLoader {
 
         return section.getKeys(false);
     }
+
+    public static ArrayList<QuestDefinition> getWeeklyQuests(){
+        File file = new File(Main.getInstance().getDataFolder(), "weeklyQuests.yml");
+        FileConfiguration questsConfig = YamlConfiguration.loadConfiguration(file);
+        ConfigurationSection questsSection = questsConfig.getConfigurationSection("quests");
+        ArrayList<QuestDefinition> weeklyQuests = new ArrayList<>();
+
+        for(String id : questsSection.getKeys(false)){
+            ConfigurationSection questSection = questsSection.getConfigurationSection(id);
+
+            weeklyQuests.add(new QuestDefinition(
+                    id,
+                    questSection.getString("icon"),
+                    QuestType.valueOf(questSection.getString("type")),
+                    questSection.getString("target"),
+                    questSection.getInt("amount"),
+                    questSection.getInt("xp"),
+                    questSection.getInt("money")
+            ));
+        }
+        return weeklyQuests;
+    }
+
     public static void saveDailyQuest(String id){
         FileConfiguration config = Main.getInstance().getConfig();
 
@@ -51,6 +78,12 @@ public class ConfigLoader {
     public static void resetDailyQuests(){
         FileConfiguration config = Main.getInstance().getConfig();
         config.set("daily-quests.quests", null);
+        Main.getInstance().saveConfig();
+    }
+    public static void resetWeeklyQuests(){
+        FileConfiguration config = Main.getInstance().getConfig();
+        Main.getInstance().getDatabaseManager().resetWeeklyTable();
+        config.set("weekly-quests.reset-date", LocalDate.now().with(DayOfWeek.MONDAY).toString());
         Main.getInstance().saveConfig();
     }
 }

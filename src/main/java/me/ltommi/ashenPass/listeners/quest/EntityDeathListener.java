@@ -23,11 +23,27 @@ public class EntityDeathListener implements Listener {
             if (activeQuest.isCompleted()) continue;
             QuestDefinition quest = activeQuest.getQuest();
 
-            if (quest.getType() != QuestType.BREAK_BLOCK) continue;
+            if (quest.getType() != QuestType.KILL_MOB) continue;
 
             if (!quest.getTarget().equals(event.getEntity().getType().name())) continue;
 
             activeQuest.incrementProgress(player);
+
+        }
+        if(data.getWeeklyActiveQuest() != null){
+            ActiveQuest activeQuest = data.getWeeklyActiveQuest();
+
+            QuestDefinition quest = activeQuest.getQuest();
+
+            if (quest.getType() != QuestType.KILL_MOB) return;
+
+            if(quest.getTarget().equals("ANY")){
+                activeQuest.incrementProgress(player);
+            }
+            else if (quest.getTarget().equals(event.getEntity().getType().name())){
+                activeQuest.incrementProgress(player);
+            }
+
 
         }
     }

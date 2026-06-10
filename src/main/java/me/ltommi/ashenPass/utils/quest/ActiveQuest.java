@@ -1,7 +1,9 @@
 package me.ltommi.ashenPass.utils.quest;
 
 
+import me.ltommi.ashenPass.Main;
 import me.ltommi.ashenPass.VaultEconomy;
+import me.ltommi.ashenPass.utils.player.PlayerData;
 import org.bukkit.entity.Player;
 
 public class ActiveQuest {
@@ -34,6 +36,13 @@ public class ActiveQuest {
         if(progress >= quest.getRequiredAmount()){
             isCompleted = true;
 
+            PlayerData data = Main.getInstance().getPlayerCache().get(player.getUniqueId());
+
+            if(data.getWeeklyActiveQuest() == this){
+                data.setWeeklyActiveQuest(null);
+                data.addWeeklyCompletedQuest(this.quest);
+            }
+
             giveReward(player);
 
         }
@@ -41,4 +50,5 @@ public class ActiveQuest {
     private void giveReward(Player player){
         VaultEconomy.give(player, quest.getMoneyReward());
     }
+
 }

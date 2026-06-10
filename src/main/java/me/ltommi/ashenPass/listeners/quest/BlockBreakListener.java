@@ -33,5 +33,16 @@ public class BlockBreakListener implements Listener {
             activeQuest.incrementProgress(player);
 
         }
+        if(data.getWeeklyActiveQuest() != null){
+            ActiveQuest activeQuest = data.getWeeklyActiveQuest();
+
+            QuestDefinition quest = activeQuest.getQuest();
+
+            if (quest.getType() != QuestType.BREAK_BLOCK) return;
+
+            if (!quest.getTarget().equals(event.getBlock().getType().name())) return;
+
+            activeQuest.incrementProgress(player);
+        }
     }
 }

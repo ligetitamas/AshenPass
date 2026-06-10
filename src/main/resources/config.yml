@@ -1,2 +1,4 @@
 daily-quests:
   reset-date: "2026-06-06"
+weekly-quests:
+  reset-date: "2026-06-01"
