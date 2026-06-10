@@ -1,11 +1,16 @@
 package me.ltommi.ashenPass;
 
+import me.ltommi.ashenPass.listeners.cache.BlockPlaceListener;
 import me.ltommi.ashenPass.listeners.cache.PlayerJoinListener;
 import me.ltommi.ashenPass.listeners.cache.PlayerQuitListener;
 import me.ltommi.ashenPass.listeners.quest.*;
-import me.ltommi.ashenPass.utils.BlockCache;
 import me.ltommi.ashenPass.utils.player.PlayerCache;
+import org.bukkit.Location;
+import org.bukkit.Material;
 import org.bukkit.plugin.java.JavaPlugin;
+
+import java.util.HashMap;
+import java.util.Map;
 
 public final class Main extends JavaPlugin {
     private static Main instance;
@@ -13,7 +18,7 @@ public final class Main extends JavaPlugin {
     private DailyManager dailyManager;
     private WeeklyManager weeklyManager;
     private PlayerCache playerCache;
-    private BlockCache blockCache;
+    private final Map<Location, Material> blockCache = new HashMap<>();;
 
     @Override
     public void onEnable() {
@@ -34,7 +39,6 @@ public final class Main extends JavaPlugin {
         weeklyManager.loadQuests();
 
         playerCache = new PlayerCache();
-        blockCache = new BlockCache();
 
         VaultEconomy.init(this);
 
@@ -44,6 +48,8 @@ public final class Main extends JavaPlugin {
         getServer().getPluginManager().registerEvents(new PlayerJoinListener(), this);
         getServer().getPluginManager().registerEvents(new PlayerQuitListener(), this);
 
+        getServer().getPluginManager().registerEvents(new BlockPlaceListener(), this);
+
         //quest listeners
         getServer().getPluginManager().registerEvents(new BlockBreakListener(), this);
         getServer().getPluginManager().registerEvents(new CropHarvestListener(), this);
@@ -51,8 +57,6 @@ public final class Main extends JavaPlugin {
         getServer().getPluginManager().registerEvents(new EntityBreedListener(), this);
         getServer().getPluginManager().registerEvents(new EntityDeathListener(), this);
         getServer().getPluginManager().registerEvents(new PlayerFishListener(), this);
-
-
 
 
         getLogger().info("AshenPass enabled");
@@ -75,4 +79,5 @@ public final class Main extends JavaPlugin {
     public PlayerCache getPlayerCache(){
         return playerCache;
     }
+    public Map<Location, Material> getBlockCache(){ return blockCache;}
 }
