@@ -2,9 +2,8 @@ package me.ltommi.ashenPass;
 
 import me.ltommi.ashenPass.listeners.cache.PlayerJoinListener;
 import me.ltommi.ashenPass.listeners.cache.PlayerQuitListener;
-import me.ltommi.ashenPass.listeners.quest.BlockBreakListener;
-import me.ltommi.ashenPass.listeners.quest.EntityBreedListener;
-import me.ltommi.ashenPass.listeners.quest.PlayerFishListener;
+import me.ltommi.ashenPass.listeners.quest.*;
+import me.ltommi.ashenPass.utils.BlockCache;
 import me.ltommi.ashenPass.utils.player.PlayerCache;
 import org.bukkit.plugin.java.JavaPlugin;
 
@@ -14,6 +13,7 @@ public final class Main extends JavaPlugin {
     private DailyManager dailyManager;
     private WeeklyManager weeklyManager;
     private PlayerCache playerCache;
+    private BlockCache blockCache;
 
     @Override
     public void onEnable() {
@@ -34,6 +34,7 @@ public final class Main extends JavaPlugin {
         weeklyManager.loadQuests();
 
         playerCache = new PlayerCache();
+        blockCache = new BlockCache();
 
         VaultEconomy.init(this);
 
@@ -45,8 +46,12 @@ public final class Main extends JavaPlugin {
 
         //quest listeners
         getServer().getPluginManager().registerEvents(new BlockBreakListener(), this);
-        getServer().getPluginManager().registerEvents(new PlayerFishListener(), this);
+        getServer().getPluginManager().registerEvents(new CropHarvestListener(), this);
+        getServer().getPluginManager().registerEvents(new EnchantItemListener(), this);
         getServer().getPluginManager().registerEvents(new EntityBreedListener(), this);
+        getServer().getPluginManager().registerEvents(new EntityDeathListener(), this);
+        getServer().getPluginManager().registerEvents(new PlayerFishListener(), this);
+
 
 
 
