@@ -42,19 +42,20 @@ public class DailyQuestsMenu {
         ArrayList<ActiveQuest> quests = Main.getInstance().getPlayerCache().get(player.getUniqueId()).getDailyQuests();
 
         for(int i = 0; i<quests.size(); i++){
-            gui.setItem(QUEST_SLOTS[i], createQuestItem(quests.get(i)));
+            gui.setItem(QUEST_SLOTS[i], createQuestItem(quests.get(i), i));
         }
 
         return gui;
     }
 
-    private GuiItem createQuestItem(ActiveQuest quest){
+    private GuiItem createQuestItem(ActiveQuest quest, int index){
         ItemStack item = quest.getQuest().getIcon();
         ItemMeta meta = item.getItemMeta();
-        meta.setDisplayName(quest.getQuest().getId());
-        List<String> lore = new ArrayList<>();
-        lore.add(ChatColor.WHITE+""+quest.getProgress()+"/"+quest.getQuest().getRequiredAmount());
+        meta.setDisplayName(ChatColor.GREEN+"#"+index+" Küldetés");
 
+        List<String> lore = quest.getQuest().getLore();
+        lore.add("");
+        lore.add(ChatColor.WHITE+""+quest.getProgress()+"/"+quest.getQuest().getRequiredAmount());
 
         if(quest.isCompleted()){
             meta.setEnchantmentGlintOverride(true);
