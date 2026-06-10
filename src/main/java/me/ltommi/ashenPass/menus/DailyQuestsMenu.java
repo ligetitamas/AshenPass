@@ -51,9 +51,9 @@ public class DailyQuestsMenu {
     private GuiItem createQuestItem(ActiveQuest quest, int index){
         ItemStack item = quest.getQuest().getIcon();
         ItemMeta meta = item.getItemMeta();
-        meta.setDisplayName(ChatColor.GREEN+"#"+index+" Küldetés");
+        meta.setDisplayName(ChatColor.GREEN+"#"+(index+1)+" Küldetés");
 
-        List<String> lore = quest.getQuest().getLore();
+        List<String> lore = new ArrayList<String>(quest.getQuest().getLore());
         lore.add("");
         lore.add(ChatColor.WHITE+""+quest.getProgress()+"/"+quest.getQuest().getRequiredAmount());
 
