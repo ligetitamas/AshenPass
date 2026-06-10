@@ -53,13 +53,13 @@ public class DailyQuestsMenu {
         ItemMeta meta = item.getItemMeta();
         meta.setDisplayName(ChatColor.GREEN+"#"+(index+1)+" Küldetés");
 
-        List<String> lore = new ArrayList<String>(quest.getQuest().getLore());
+        List<String> lore = new ArrayList<>(quest.getQuest().getLore());
         lore.add("");
         lore.add(ChatColor.WHITE+""+quest.getProgress()+"/"+quest.getQuest().getRequiredAmount());
 
         if(quest.isCompleted()){
-            meta.setEnchantmentGlintOverride(true);
             lore.add(ChatColor.GREEN+"Küldetés Teljesítve");
+            meta.setEnchantmentGlintOverride(true);
         }
         meta.setLore(lore);
 

@@ -53,7 +53,7 @@ public class WeeklyQuestsMenu {
         ItemStack item = quest.getIcon();
         ItemMeta meta = item.getItemMeta();
         meta.setDisplayName(quest.getDisplayName());
-        List<String> lore = new ArrayList<String>(quest.getLore());
+        List<String> lore = new ArrayList<>(quest.getLore());
 
         if(playerData.getWeeklyCompletedQuests().contains(quest)){
             lore.add("");
