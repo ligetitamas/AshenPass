@@ -3,10 +3,15 @@ package me.ltommi.ashenPass.utils.quest;
 import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public class QuestDefinition {
 
     private final String id;
+    private final String displayName;
     private final String icon;
+    private final List<String> lore;
     private final QuestType type;
     private final String target;
 
@@ -15,9 +20,11 @@ public class QuestDefinition {
     private final int xpReward;
     private final double moneyReward;
 
-    public QuestDefinition(String id, String icon, QuestType type, String target, int requiredAmount, int xpReward, double moneyReward) {
+    public QuestDefinition(String id, String displayName, String icon, List<String> lore, QuestType type, String target, int requiredAmount, int xpReward, double moneyReward) {
         this.id = id;
+        this.displayName = displayName;
         this.icon = icon;
+        this.lore = lore;
         this.type = type;
         this.target = target;
         this.requiredAmount = requiredAmount;
@@ -26,7 +33,9 @@ public class QuestDefinition {
     }
 
     public String getId() { return id; }
+    public String getDisplayName(){ return displayName;}
     public ItemStack getIcon(){ return new ItemStack(Material.valueOf(icon));}
+    public List<String> getLore(){return lore;}
     public QuestType getType() { return type; }
     public String getTarget() { return target; }
     public int getRequiredAmount() { return requiredAmount; }

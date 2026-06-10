@@ -23,7 +23,9 @@ public class ConfigLoader {
 
         QuestDefinition quest = new QuestDefinition(
                 id,
+                questSection.getString("name",""),
                 questSection.getString("icon"),
+                questSection.getStringList("lore"),
                 QuestType.valueOf(questSection.getString("type")),
                 questSection.getString("target"),
                 questSection.getInt("amount"),
@@ -54,7 +56,9 @@ public class ConfigLoader {
 
             weeklyQuests.add(new QuestDefinition(
                     id,
+                    questSection.getString("name",""),
                     questSection.getString("icon"),
+                    questSection.getStringList("lore"),
                     QuestType.valueOf(questSection.getString("type")),
                     questSection.getString("target"),
                     questSection.getInt("amount"),

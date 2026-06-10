@@ -52,15 +52,15 @@ public class WeeklyQuestsMenu {
     private GuiItem createQuestItem(QuestDefinition quest){
         ItemStack item = quest.getIcon();
         ItemMeta meta = item.getItemMeta();
-        meta.setDisplayName(quest.getId());
+        meta.setDisplayName(quest.getDisplayName());
+        List<String> lore = quest.getLore();
 
         if(playerData.getWeeklyCompletedQuests().contains(quest)){
-            List<String> lore = new ArrayList<>();
-            meta.setEnchantmentGlintOverride(true);
+            lore.add("");
             lore.add(ChatColor.GREEN+"Küldetés Teljesítve");
-
-            meta.setLore(lore);
+            meta.setEnchantmentGlintOverride(true);
         }
+        meta.setLore(lore);
 
         item.setItemMeta(meta);
 
