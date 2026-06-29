@@ -8,6 +8,7 @@ import java.util.List;
 
 public class QuestDefinition {
 
+    private final QuestCategory category;
     private final String id;
     private final String displayName;
     private final String icon;
@@ -20,7 +21,8 @@ public class QuestDefinition {
     private final int xpReward;
     private final double moneyReward;
 
-    public QuestDefinition(String id, String displayName, String icon, List<String> lore, QuestType type, String target, int requiredAmount, int xpReward, double moneyReward) {
+    public QuestDefinition(QuestCategory category, String id, String displayName, String icon, List<String> lore, QuestType type, String target, int requiredAmount, int xpReward, double moneyReward) {
+        this.category = category;
         this.id = id;
         this.displayName = displayName;
         this.icon = icon;
@@ -32,6 +34,9 @@ public class QuestDefinition {
         this.moneyReward = moneyReward;
     }
 
+    public QuestCategory getCategory(){
+        return category;
+    }
     public String getId() { return id; }
     public String getDisplayName(){ return displayName;}
     public ItemStack getIcon(){ return new ItemStack(Material.valueOf(icon));}

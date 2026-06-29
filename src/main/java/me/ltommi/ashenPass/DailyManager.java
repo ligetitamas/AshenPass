@@ -1,6 +1,5 @@
 package me.ltommi.ashenPass;
 
-import me.ltommi.ashenPass.utils.ConfigLoader;
 import me.ltommi.ashenPass.utils.quest.QuestDefinition;
 import org.bukkit.configuration.file.FileConfiguration;
 

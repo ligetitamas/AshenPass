@@ -1,9 +1,8 @@
-package me.ltommi.ashenPass.utils;
+package me.ltommi.ashenPass;
 
-import me.ltommi.ashenPass.Main;
+import me.ltommi.ashenPass.utils.quest.QuestCategory;
 import me.ltommi.ashenPass.utils.quest.QuestDefinition;
 import me.ltommi.ashenPass.utils.quest.QuestType;
-import org.bukkit.Bukkit;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -11,9 +10,7 @@ import org.bukkit.configuration.file.YamlConfiguration;
 import java.io.File;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 
 public class ConfigLoader {
     public static QuestDefinition getDailyQuest(String id){
@@ -22,6 +19,7 @@ public class ConfigLoader {
         ConfigurationSection questSection = questsConfig.getConfigurationSection("quests."+id);
 
         QuestDefinition quest = new QuestDefinition(
+                QuestCategory.NONE,
                 id,
                 questSection.getString("name",""),
                 questSection.getString("icon"),
@@ -55,6 +53,7 @@ public class ConfigLoader {
             ConfigurationSection questSection = questsSection.getConfigurationSection(id);
 
             weeklyQuests.add(new QuestDefinition(
+                    QuestCategory.valueOf(questSection.getString("category","NONE")),
                     id,
                     questSection.getString("name",""),
                     questSection.getString("icon"),
@@ -89,5 +88,14 @@ public class ConfigLoader {
         Main.getInstance().getDatabaseManager().resetWeeklyTable();
         config.set("weekly-quests.reset-date", LocalDate.now().with(DayOfWeek.MONDAY).toString());
         Main.getInstance().saveConfig();
+    }
+    public static Map<QuestCategory, ConfigurationSection> getCategories(){
+        File file = new File(Main.getInstance().getDataFolder(), "categories.yml");
+        FileConfiguration categoryConfig = YamlConfiguration.loadConfiguration(file);
+        Map<QuestCategory, ConfigurationSection> categories = new HashMap<>();
+        for(String category : categoryConfig.getConfigurationSection("categories").getKeys(false)){
+            categories.put(QuestCategory.valueOf(category), categoryConfig.getConfigurationSection("categories."+category));
+        }
+        return categories;
     }
 }

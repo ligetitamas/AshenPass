@@ -5,11 +5,14 @@ import me.ltommi.ashenPass.listeners.cache.PlayerJoinListener;
 import me.ltommi.ashenPass.listeners.cache.PlayerQuitListener;
 import me.ltommi.ashenPass.listeners.quest.*;
 import me.ltommi.ashenPass.utils.player.PlayerCache;
+import me.ltommi.ashenPass.utils.quest.QuestCategory;
 import org.bukkit.Location;
 import org.bukkit.Material;
+import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.Map;
 
 public final class Main extends JavaPlugin {
@@ -18,13 +21,15 @@ public final class Main extends JavaPlugin {
     private DailyManager dailyManager;
     private WeeklyManager weeklyManager;
     private PlayerCache playerCache;
-    private final Map<Location, Material> blockCache = new HashMap<>();;
+    private final Map<Location, Material> blockCache = new LinkedHashMap<>();
+    private Map<QuestCategory, ConfigurationSection> categoryConfigs;
 
     @Override
     public void onEnable() {
         saveDefaultConfig();
         saveResource("dailyQuests.yml", false);
         saveResource("weeklyQuests.yml", false);
+        saveResource("categories.yml", false);
 
         instance = this;
 
@@ -39,6 +44,8 @@ public final class Main extends JavaPlugin {
         weeklyManager.loadQuests();
 
         playerCache = new PlayerCache();
+
+        categoryConfigs = ConfigLoader.getCategories();
 
         VaultEconomy.init(this);
 
@@ -57,7 +64,6 @@ public final class Main extends JavaPlugin {
         getServer().getPluginManager().registerEvents(new EntityBreedListener(), this);
         getServer().getPluginManager().registerEvents(new EntityDeathListener(), this);
         getServer().getPluginManager().registerEvents(new PlayerFishListener(), this);
-
 
         getLogger().info("AshenPass enabled");
     }
@@ -80,4 +86,7 @@ public final class Main extends JavaPlugin {
         return playerCache;
     }
     public Map<Location, Material> getBlockCache(){ return blockCache;}
+    public Map<QuestCategory, ConfigurationSection> getCategoryConfigs(){
+        return categoryConfigs;
+    }
 }

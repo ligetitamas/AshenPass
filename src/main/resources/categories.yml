@@ -1,0 +1,11 @@
+categories:
+  FAVAGO:
+    icon: "OAK_LOG"
+    display_name: "Favágó Küldetések"
+    lore:
+      - "Favágó küldik hehe"
+  BANYASZ:
+    icon: "STONE"
+    display_name: "Bányász Küldetések"
+    lore:
+      - "Bányász küldik hehe"
