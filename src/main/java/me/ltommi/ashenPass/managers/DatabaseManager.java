@@ -1,7 +1,8 @@
-package me.ltommi.ashenPass;
+package me.ltommi.ashenPass.managers;
 
 import com.zaxxer.hikari.HikariConfig;
 import com.zaxxer.hikari.HikariDataSource;
+import me.ltommi.ashenPass.Main;
 import me.ltommi.ashenPass.utils.quest.ActiveQuest;
 import me.ltommi.ashenPass.utils.player.PlayerData;
 import me.ltommi.ashenPass.utils.quest.QuestDefinition;
@@ -55,12 +56,13 @@ public class DatabaseManager {
         createPlayerTable();
         createDailyTable();
         createWeeklyTable();
+        createRewardsTable();
     }
 
     private void createPlayerTable(){
         String sql = """
             
-            CREATE TABLE IF NOT EXISTS asahenPass_player_data (
+            CREATE TABLE IF NOT EXISTS ashenPass_player_data (
                 id INT AUTO_INCREMENT PRIMARY KEY,
                 player_uuid VARCHAR(64) NOT NULL,
                 pass_xp INT NOT NULL
@@ -134,6 +136,27 @@ public class DatabaseManager {
         }
     }
 
+    private void createRewardsTable(){
+        String sql = """
+    
+            CREATE TABLE IF NOT EXISTS ashenPass_rewards_data (
+                id INT AUTO_INCREMENT PRIMARY KEY,
+                player_uuid VARCHAR(36) NOT NULL,
+                reward_level INT NOT NULL
+            );
+    """;
+
+        try (Connection connection = getConnection();
+             PreparedStatement statement =
+                     connection.prepareStatement(sql)) {
+
+            statement.executeUpdate();
+
+        } catch (SQLException e) {
+            Bukkit.getLogger().info(e.toString());
+        }
+    }
+
     public void resetWeeklyTable(){
         String sql = "TRUNCATE TABLE ashenPass_weekly_data";
 
@@ -170,8 +193,10 @@ public class DatabaseManager {
                 weeklyCompletedQuests.add(quest.getQuest());
             }
         }
+        int bpXp = getPlayerPassXp(uuid);
+        ArrayList<Integer> claimedRewards = getPlayerClaimedRewards(uuid);
 
-        return new PlayerData(uuid, dailyQuests, weeklyCompletedQuests, weeklyActiveQuest);
+        return new PlayerData(uuid, dailyQuests, weeklyCompletedQuests, weeklyActiveQuest, bpXp, claimedRewards);
     }
 
     private ArrayList<ActiveQuest> getPlayerDailyProgress(UUID uuid) {
@@ -254,10 +279,58 @@ public class DatabaseManager {
         return result;
     }
 
+    private ArrayList<Integer> getPlayerClaimedRewards(UUID uuid){
+        ArrayList<Integer> claimedRewards = new ArrayList<>();
+
+        String sql = "SELECT * FROM ashenPass_rewards_data WHERE player_uuid = ?";
+
+        try (Connection connection = getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+
+            statement.setString(1, uuid.toString());
+
+            try (ResultSet rs = statement.executeQuery()) {
+                while (rs.next()) {
+                    int rewardLevel = rs.getInt("reward_level");
+                    claimedRewards.add(rewardLevel);
+                }
+            }
+
+        } catch (SQLException e) {
+            Bukkit.getLogger().severe("Failed to load daily quests: " + e.getMessage());
+        }
+
+        return claimedRewards;
+    }
+
+    private int getPlayerPassXp(UUID uuid){
+        int passXp = 0;
+
+        String sql = "SELECT * FROM ashenPass_player_data WHERE player_uuid = ?";
+
+        try (Connection connection = getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+
+            statement.setString(1, uuid.toString());
+
+            try (ResultSet rs = statement.executeQuery()) {
+                while (rs.next()) {
+                    passXp = rs.getInt("pass_xp");
+                }
+            }
+
+        } catch (SQLException e) {
+            Bukkit.getLogger().severe("Failed to load daily quests: " + e.getMessage());
+        }
+
+        return passXp;
+    }
+
     public void savePlayer(PlayerData data) {
         saveDailyProgress(data);
         saveWeeklyProgress(data);
-
+        saveClaimedRewards(data);
+        savePassXp(data);
     }
     private void saveDailyProgress(PlayerData data){
         String deleteSql = "DELETE FROM ashenPass_daily_data WHERE player_uuid = ?";
@@ -327,6 +400,66 @@ public class DatabaseManager {
                     insert.addBatch();
                 }
 
+                insert.executeBatch();
+            }
+
+        } catch (SQLException e) {
+            Bukkit.getLogger().severe("Failed to save player data: " + e.getMessage());
+        }
+    }
+    private void saveClaimedRewards(PlayerData data){
+        String deleteSql = "DELETE FROM ashenPass_rewards_data WHERE player_uuid = ?";
+
+        String insertSql = """
+        INSERT INTO ashenPass_rewards_data (player_uuid, reward_level)
+        VALUES (?, ?)
+    """;
+
+        try (Connection connection = getConnection()) {
+
+            try (PreparedStatement delete = connection.prepareStatement(deleteSql)) {
+                delete.setString(1, data.getUuid().toString());
+                delete.executeUpdate();
+            }
+
+            try (PreparedStatement insert = connection.prepareStatement(insertSql)) {
+
+                for (int level : data.getClaimedRewards()) {
+
+                    insert.setString(1, data.getUuid().toString());
+                    insert.setInt(2, level);
+
+                    insert.addBatch();
+                }
+
+                insert.executeBatch();
+            }
+
+        } catch (SQLException e) {
+            Bukkit.getLogger().severe("Failed to save player data: " + e.getMessage());
+        }
+    }
+    private void savePassXp(PlayerData data){
+        String deleteSql = "DELETE FROM ashenPass_player_data WHERE player_uuid = ?";
+
+        String insertSql = """
+        INSERT INTO ashenPass_player_data (player_uuid, pass_xp)
+        VALUES (?, ?)
+    """;
+
+        try (Connection connection = getConnection()) {
+
+            try (PreparedStatement delete = connection.prepareStatement(deleteSql)) {
+                delete.setString(1, data.getUuid().toString());
+                delete.executeUpdate();
+            }
+
+            try (PreparedStatement insert = connection.prepareStatement(insertSql)) {
+
+                insert.setString(1, data.getUuid().toString());
+                insert.setInt(2, data.getPassXp());
+
+                insert.addBatch();
                 insert.executeBatch();
             }
 

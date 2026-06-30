@@ -49,6 +49,7 @@ public class ActiveQuest {
     }
     private void giveReward(Player player){
         VaultEconomy.give(player, quest.getMoneyReward());
+        Main.getInstance().getPlayerCache().get(player.getUniqueId()).addPassXp(quest.getXpReward());
     }
 
 }

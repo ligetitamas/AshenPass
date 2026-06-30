@@ -1,5 +1,7 @@
-package me.ltommi.ashenPass;
+package me.ltommi.ashenPass.managers;
 
+import me.ltommi.ashenPass.ConfigLoader;
+import me.ltommi.ashenPass.Main;
 import me.ltommi.ashenPass.utils.quest.ActiveQuest;
 import me.ltommi.ashenPass.utils.quest.QuestDefinition;
 import org.bukkit.configuration.file.FileConfiguration;

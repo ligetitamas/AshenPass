@@ -4,12 +4,15 @@ import dev.triumphteam.gui.builder.item.ItemBuilder;
 import dev.triumphteam.gui.guis.Gui;
 import dev.triumphteam.gui.guis.GuiItem;
 import me.ltommi.ashenPass.Main;
+import me.ltommi.ashenPass.utils.Reward;
 import me.ltommi.ashenPass.utils.TextFormatter;
+import me.ltommi.ashenPass.utils.player.PlayerData;
 import me.ltommi.ashenPass.utils.quest.ActiveQuest;
 import me.ltommi.ashenPass.utils.quest.QuestCategory;
 import net.kyori.adventure.text.Component;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
+import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
@@ -25,11 +28,15 @@ public class MainMenu {
     private static final int INFO_SLOT = 17;
     private static final int WEEKLY_ACTIVE_SLOT = 44;
     private static final int WEEKLY_QUESTS_SLOT = 35;
+    private static final int[] FREE_PASS_SLOTS = {29,30,31,32,33};
 
-    public Player player;
+    private Player player;
 
-    public MainMenu(Player player){
+    private int page;
+
+    public MainMenu(Player player, int page){
         this.player = player;
+        this.page = page;
     }
 
     public void openMenu(){
@@ -50,6 +57,13 @@ public class MainMenu {
             gui.setItem(QUEST_SLOTS[i], createDailyItem(quests.get(i), i));
         }
 
+        int index = 0;
+
+        for(Reward reward : Main.getInstance().getRewardManager().getRewardPage(page)){
+            gui.setItem(FREE_PASS_SLOTS[index], createRewardItem(player,reward));
+            index++;
+        }
+
         gui.setItem(INFO_SLOT, createInfoItem(player));
 
         gui.setItem(WEEKLY_QUESTS_SLOT, createWeeklyQuestsItem(gui, player));
@@ -62,6 +76,43 @@ public class MainMenu {
         return gui;
     }
 
+    private GuiItem createRewardItem(Player player, Reward reward){
+        ItemStack item = new ItemStack(reward.getIcon());
+
+        ItemMeta meta = item.getItemMeta();
+        List<String> lore = new ArrayList<>(meta.getLore());
+
+        PlayerData data = Main.getInstance().getPlayerCache().get(player.getUniqueId());
+        if(data.getClaimedRewards().contains(reward.getLevel())){
+            lore.add("");
+            lore.add(ChatColor.RED+"Jutalom begyűjtve");
+        }
+        else if(data.getPassLevel()>= reward.getLevel()){
+            lore.add("");
+            lore.add(ChatColor.GREEN+"Jutalom elérhető");
+        }
+        meta.setLore(lore);
+        item.setItemMeta(meta);
+
+        GuiItem guiItem = ItemBuilder.from(item).asGuiItem(event -> {
+            event.setCancelled(true);
+
+            if(MenuUtils.isPureLeftClick(event)){
+                if(data.getPassLevel()>= reward.getLevel() && !data.isRewardClaimed(reward.getLevel())){
+                    data.addClaimedReward(reward.getLevel());
+                    reward.executeReward(player);
+                    player.sendMessage(ChatColor.GREEN+"Jutalom begyűjtve");
+
+                    new MainMenu(player, 1).openMenu();
+                }
+                else{
+                    player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS,1,1);
+                }
+            }
+        });
+        return guiItem;
+    }
+
     private GuiItem createWeeklyQuestsItem(Gui gui,Player player){
         ItemStack item = new ItemStack(Material.CRAFTING_TABLE);
         ItemMeta meta = item.getItemMeta();
@@ -69,7 +120,6 @@ public class MainMenu {
         item.setItemMeta(meta);
 
         GuiItem guiItem = ItemBuilder.from(item).asGuiItem(event -> {
-            gui.close(player);
             new WeeklyQuestsMenu(player, QuestCategory.FAVAGO).openMenu();
         });;
         return guiItem;

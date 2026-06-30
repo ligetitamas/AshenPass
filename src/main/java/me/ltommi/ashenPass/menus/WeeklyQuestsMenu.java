@@ -29,7 +29,7 @@ public class WeeklyQuestsMenu {
 
     private final Player player;
     private final PlayerData playerData;
-    private final QuestCategory category;
+    private final QuestCategory selectedCategory;
     private static int[] CATEGORY_SLOTS= {10,11,12,13,14,15,16};
     private static  int[] QUEST_SLOTS = { 19,20,21,22,23,24,25,28,29,30,31,32,33,34,37,38,39,40,41,42};
     private static int INFO_SLOT = 0;
@@ -38,7 +38,7 @@ public class WeeklyQuestsMenu {
     public WeeklyQuestsMenu(Player player, QuestCategory category){
         this.player = player;
         this.playerData = Main.getInstance().getPlayerCache().get(player.getUniqueId());
-        this.category = category;
+        this.selectedCategory = category;
     }
 
     public void openMenu(){
@@ -70,7 +70,7 @@ public class WeeklyQuestsMenu {
 
         index = 0;
         for(QuestDefinition quest : quests){
-            if(quest.getCategory() == category){
+            if(quest.getCategory() == selectedCategory){
                 gui.setItem(QUEST_SLOTS[index],createQuestItem(quest));
                 index++;
             }
@@ -85,12 +85,14 @@ public class WeeklyQuestsMenu {
         for(String line : config.getStringList("lore")){
             lore.add(TextFormatter.Color(line));
         }
+        if(category == selectedCategory){
+            meta.setEnchantmentGlintOverride(true);
+        }
         meta.setLore(lore);
         item.setItemMeta(meta);
 
         GuiItem guiItem = ItemBuilder.from(item).asGuiItem(event -> {
             event.setCancelled(true);
-            gui.close(player);
             new WeeklyQuestsMenu(player, category).openMenu();
         });
 
@@ -120,6 +122,7 @@ public class WeeklyQuestsMenu {
                     return;
                 }
                 Main.getInstance().getWeeklyManager().activateQuest(player,quest);
+                new WeeklyQuestsMenu(player, selectedCategory).openMenu();
             }
         });
 

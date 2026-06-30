@@ -1,0 +1,36 @@
+rewards:
+  1:
+    icon: "GOLD_INGOT"
+    display_name: "18db arany"
+    lore:
+      - "level one reward lol"
+    commands:
+      - "minecraft:give %PLAYER% gold_ingot 18"
+  2:
+    icon: "DIAMOND"
+    display_name: "18db gyémánt"
+    lore:
+      - "level one reward lol"
+    commands:
+      - "minecraft:give %PLAYER% gold_ingot 18"
+  3:
+    icon: "DIAMOND"
+    display_name: "18db gyémánt"
+    lore:
+      - "level one reward lol"
+    commands:
+      - "minecraft:give %PLAYER% gold_ingot 18"
+  4:
+    icon: "DIAMOND"
+    display_name: "18db gyémánt"
+    lore:
+      - "level one reward lol"
+    commands:
+      - "minecraft:give %PLAYER% gold_ingot 18"
+  5:
+    icon: "DIAMOND"
+    display_name: "18db gyémánt"
+    lore:
+      - "level one reward lol"
+    commands:
+      - "minecraft:give %PLAYER% gold_ingot 18"

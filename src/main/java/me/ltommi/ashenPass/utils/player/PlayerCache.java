@@ -1,6 +1,6 @@
 package me.ltommi.ashenPass.utils.player;
 
-import me.ltommi.ashenPass.DatabaseManager;
+import me.ltommi.ashenPass.managers.DatabaseManager;
 import me.ltommi.ashenPass.Main;
 
 import java.util.Map;

@@ -4,6 +4,10 @@ import me.ltommi.ashenPass.listeners.cache.BlockPlaceListener;
 import me.ltommi.ashenPass.listeners.cache.PlayerJoinListener;
 import me.ltommi.ashenPass.listeners.cache.PlayerQuitListener;
 import me.ltommi.ashenPass.listeners.quest.*;
+import me.ltommi.ashenPass.managers.DailyManager;
+import me.ltommi.ashenPass.managers.DatabaseManager;
+import me.ltommi.ashenPass.managers.RewardManager;
+import me.ltommi.ashenPass.managers.WeeklyManager;
 import me.ltommi.ashenPass.utils.player.PlayerCache;
 import me.ltommi.ashenPass.utils.quest.QuestCategory;
 import org.bukkit.Location;
@@ -12,7 +16,6 @@ import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.util.HashMap;
-import java.util.LinkedHashMap;
 import java.util.Map;
 
 public final class Main extends JavaPlugin {
@@ -21,8 +24,9 @@ public final class Main extends JavaPlugin {
     private DailyManager dailyManager;
     private WeeklyManager weeklyManager;
     private PlayerCache playerCache;
-    private final Map<Location, Material> blockCache = new LinkedHashMap<>();
+    private final Map<Location, Material> blockCache = new HashMap<>();
     private Map<QuestCategory, ConfigurationSection> categoryConfigs;
+    private RewardManager rewardManager;
 
     @Override
     public void onEnable() {
@@ -30,12 +34,15 @@ public final class Main extends JavaPlugin {
         saveResource("dailyQuests.yml", false);
         saveResource("weeklyQuests.yml", false);
         saveResource("categories.yml", false);
+        saveResource("freePass.yml", false);
 
         instance = this;
 
         databaseManager = new DatabaseManager();
         databaseManager.connect();
         databaseManager.createTables();
+
+        rewardManager = new RewardManager();
 
         dailyManager = new DailyManager();
         dailyManager.loadQuests();
@@ -79,6 +86,9 @@ public final class Main extends JavaPlugin {
 
     public DatabaseManager getDatabaseManager() {
         return databaseManager;
+    }
+    public RewardManager getRewardManager(){
+        return rewardManager;
     }
     public DailyManager getDailyManager(){ return dailyManager;}
     public WeeklyManager getWeeklyManager(){ return weeklyManager;}

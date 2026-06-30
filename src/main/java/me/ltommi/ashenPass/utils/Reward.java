@@ -1,0 +1,42 @@
+package me.ltommi.ashenPass.utils;
+
+import org.bukkit.Bukkit;
+import org.bukkit.Material;
+import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.entity.Player;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.ItemMeta;
+
+import java.util.ArrayList;
+
+public class Reward {
+    private int level;
+    private ItemStack icon;
+    private ArrayList<String> commands;
+
+    public Reward(int level,ConfigurationSection section){
+        this.level = level;
+        ItemStack icon = new ItemStack(Material.valueOf(section.getString("icon")));
+        ItemMeta meta = icon.getItemMeta();
+        meta.setDisplayName(section.getString("display_name"));
+        meta.setLore(section.getStringList("lore"));
+        icon.setItemMeta(meta);
+
+        this.icon = icon;
+
+        this.commands = new ArrayList<>(section.getStringList("commands"));
+    }
+    public ItemStack getIcon(){
+        return icon;
+    }
+    public int getLevel(){
+        return level;
+    }
+
+    public void executeReward(Player player){
+        for(String command : commands){
+            String consoleCommand = command.replace("%PLAYER%", player.getName());
+            Bukkit.dispatchCommand(Bukkit.getConsoleSender(), consoleCommand);
+        }
+    }
+}

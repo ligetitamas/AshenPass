@@ -67,6 +67,11 @@ public class ConfigLoader {
         }
         return weeklyQuests;
     }
+    public static ConfigurationSection getFreeRewards(){
+        File file = new File(Main.getInstance().getDataFolder(), "freePass.yml");
+        FileConfiguration rewardConfig = YamlConfiguration.loadConfiguration(file);
+        return rewardConfig.getConfigurationSection("rewards");
+    }
 
     public static void saveDailyQuest(String id){
         FileConfiguration config = Main.getInstance().getConfig();
@@ -92,7 +97,7 @@ public class ConfigLoader {
     public static Map<QuestCategory, ConfigurationSection> getCategories(){
         File file = new File(Main.getInstance().getDataFolder(), "categories.yml");
         FileConfiguration categoryConfig = YamlConfiguration.loadConfiguration(file);
-        Map<QuestCategory, ConfigurationSection> categories = new HashMap<>();
+        Map<QuestCategory, ConfigurationSection> categories = new LinkedHashMap<>();
         for(String category : categoryConfig.getConfigurationSection("categories").getKeys(false)){
             categories.put(QuestCategory.valueOf(category), categoryConfig.getConfigurationSection("categories."+category));
         }

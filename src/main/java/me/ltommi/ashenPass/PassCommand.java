@@ -22,7 +22,7 @@ public class PassCommand implements CommandExecutor {
         Player player = (Player)sender;
 
         if(args.length == 0) {
-            new MainMenu(player).openMenu();
+            new MainMenu(player, 1).openMenu();
             return true;
         }
         if(args.length == 1){

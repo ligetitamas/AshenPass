@@ -2,6 +2,7 @@ package me.ltommi.ashenPass.utils.player;
 
 import me.ltommi.ashenPass.utils.quest.ActiveQuest;
 import me.ltommi.ashenPass.utils.quest.QuestDefinition;
+import org.bukkit.Bukkit;
 
 import java.util.ArrayList;
 import java.util.UUID;
@@ -12,13 +13,19 @@ public class PlayerData {
     private ArrayList<ActiveQuest> dailyQuests;
     private ArrayList<QuestDefinition> weeklyCompletedQuests;
     private ActiveQuest weeklyActiveQuest;
-    private int bpXp;
+    private ArrayList<Integer> claimedRewards;
+    private int passXp;
 
-    public PlayerData(UUID uuid, ArrayList<ActiveQuest> quests, ArrayList<QuestDefinition> weeklyCompletedQuests, ActiveQuest weeklyActiveQuest) {
+    public PlayerData(UUID uuid, ArrayList<ActiveQuest> quests, ArrayList<QuestDefinition> weeklyCompletedQuests, ActiveQuest weeklyActiveQuest, int bpXp, ArrayList<Integer> claimedRewards) {
         this.uuid = uuid;
         this.dailyQuests = quests;
         this.weeklyCompletedQuests = weeklyCompletedQuests;
         this.weeklyActiveQuest = weeklyActiveQuest;
+        this.passXp = bpXp;
+        this.claimedRewards = claimedRewards;
+        for(int level : claimedRewards){
+            Bukkit.getLogger().info(""+level);
+        }
     }
 
     public UUID getUuid() { return uuid; }
@@ -40,9 +47,21 @@ public class PlayerData {
     }
 
 
-    public int getBpXp() { return bpXp; }
+    public int getPassXp() { return passXp; }
 
-    public void addBpXp(int amount) {
-        this.bpXp += amount;
+    public void addPassXp(int amount) {
+        this.passXp += amount;
+    }
+    public int getPassLevel(){
+        return passXp/1000;
+    }
+    public ArrayList<Integer> getClaimedRewards(){
+        return claimedRewards;
+    }
+    public void addClaimedReward(int level){
+        claimedRewards.add(level);
+    }
+    public boolean isRewardClaimed(int level){
+        return claimedRewards.contains(level);
     }
 }
