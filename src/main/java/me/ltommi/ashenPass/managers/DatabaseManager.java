@@ -65,7 +65,8 @@ public class DatabaseManager {
             CREATE TABLE IF NOT EXISTS ashenPass_player_data (
                 id INT AUTO_INCREMENT PRIMARY KEY,
                 player_uuid VARCHAR(64) NOT NULL,
-                pass_xp INT NOT NULL
+                pass_xp INT NOT NULL,
+                toggle_scoreboard BOOL NOT NULL
             );
             """;
 
@@ -196,7 +197,31 @@ public class DatabaseManager {
         int bpXp = getPlayerPassXp(uuid);
         ArrayList<Integer> claimedRewards = getPlayerClaimedRewards(uuid);
 
-        return new PlayerData(uuid, dailyQuests, weeklyCompletedQuests, weeklyActiveQuest, bpXp, claimedRewards);
+        boolean toggleScoreboard = getPlayerScorevoard(uuid);
+
+        return new PlayerData(uuid, dailyQuests, weeklyCompletedQuests, weeklyActiveQuest, bpXp, claimedRewards, toggleScoreboard);
+    }
+
+    private boolean getPlayerScorevoard(UUID uuid){
+        boolean toggleScoreboard = false;
+        String sql = "SELECT toggle_scoreboard FROM ashenPass_player_data WHERE player_uuid = ?";
+
+        try (Connection connection = getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+
+            statement.setString(1, uuid.toString());
+
+            try (ResultSet rs = statement.executeQuery()) {
+                while (rs.next()) {
+                    toggleScoreboard = rs.getBoolean("toggle_scoreboard");
+                }
+            }
+
+        } catch (SQLException e) {
+            Bukkit.getLogger().severe("Failed to load daily quests: " + e.getMessage());
+        }
+
+        return toggleScoreboard;
     }
 
     private ArrayList<ActiveQuest> getPlayerDailyProgress(UUID uuid) {
@@ -330,7 +355,7 @@ public class DatabaseManager {
         saveDailyProgress(data);
         saveWeeklyProgress(data);
         saveClaimedRewards(data);
-        savePassXp(data);
+        savePlayerData(data);
     }
     private void saveDailyProgress(PlayerData data){
         String deleteSql = "DELETE FROM ashenPass_daily_data WHERE player_uuid = ?";
@@ -439,12 +464,12 @@ public class DatabaseManager {
             Bukkit.getLogger().severe("Failed to save player data: " + e.getMessage());
         }
     }
-    private void savePassXp(PlayerData data){
+    private void savePlayerData(PlayerData data){
         String deleteSql = "DELETE FROM ashenPass_player_data WHERE player_uuid = ?";
 
         String insertSql = """
-        INSERT INTO ashenPass_player_data (player_uuid, pass_xp)
-        VALUES (?, ?)
+        INSERT INTO ashenPass_player_data (player_uuid, pass_xp, toggle_scoreboard)
+        VALUES (?, ?, ?)
     """;
 
         try (Connection connection = getConnection()) {
@@ -458,6 +483,7 @@ public class DatabaseManager {
 
                 insert.setString(1, data.getUuid().toString());
                 insert.setInt(2, data.getPassXp());
+                insert.setBoolean(3, data.getIsScoreboard());
 
                 insert.addBatch();
                 insert.executeBatch();
@@ -467,4 +493,5 @@ public class DatabaseManager {
             Bukkit.getLogger().severe("Failed to save player data: " + e.getMessage());
         }
     }
+
 }

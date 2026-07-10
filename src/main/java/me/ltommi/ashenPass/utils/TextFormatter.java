@@ -6,7 +6,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 public class TextFormatter {
-    public static String Color(String message){
+    public static String color(String message){
         String coloredMessage=message;
         coloredMessage = ChatColor.translateAlternateColorCodes('&',coloredMessage);
         coloredMessage = TranslateHexColorCodes("&#","",coloredMessage);

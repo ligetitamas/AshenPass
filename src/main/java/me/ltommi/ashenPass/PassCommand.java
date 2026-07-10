@@ -1,7 +1,9 @@
 package me.ltommi.ashenPass;
 
+import me.ltommi.ashenPass.managers.ScoreboardManager;
 import me.ltommi.ashenPass.menus.MainMenu;
 import me.ltommi.ashenPass.menus.WeeklyQuestsMenu;
+import me.ltommi.ashenPass.utils.player.PlayerData;
 import me.ltommi.ashenPass.utils.quest.ActiveQuest;
 import me.ltommi.ashenPass.utils.quest.QuestCategory;
 import org.bukkit.command.Command;
@@ -30,6 +32,25 @@ public class PassCommand implements CommandExecutor {
 
                 new WeeklyQuestsMenu(player, QuestCategory.FAVAGO).openMenu();
                 return true;
+            }
+            if(args[0].equals("togglescore")){
+                PlayerData data = Main.getInstance().getPlayerCache().get(player.getUniqueId());
+
+                boolean toggleScore = !data.getIsScoreboard();
+
+                data.setScoreboard(toggleScore);
+
+                if(toggleScore){
+                    ScoreboardManager sbManager = Main.getInstance().getScoreboardManager();
+
+                    sbManager.createBoard(player);
+                    sbManager.update(player);
+                }
+                else{
+                    ScoreboardManager sbManager = Main.getInstance().getScoreboardManager();
+
+                    sbManager.removePlayer(player);
+                }
             }
         }
         return true;

@@ -15,8 +15,9 @@ public class PlayerData {
     private ActiveQuest weeklyActiveQuest;
     private ArrayList<Integer> claimedRewards;
     private int passXp;
+    private boolean toggleScoreboard;
 
-    public PlayerData(UUID uuid, ArrayList<ActiveQuest> quests, ArrayList<QuestDefinition> weeklyCompletedQuests, ActiveQuest weeklyActiveQuest, int bpXp, ArrayList<Integer> claimedRewards) {
+    public PlayerData(UUID uuid, ArrayList<ActiveQuest> quests, ArrayList<QuestDefinition> weeklyCompletedQuests, ActiveQuest weeklyActiveQuest, int bpXp, ArrayList<Integer> claimedRewards, boolean toggleScoreboard) {
         this.uuid = uuid;
         this.dailyQuests = quests;
         this.weeklyCompletedQuests = weeklyCompletedQuests;
@@ -26,6 +27,7 @@ public class PlayerData {
         for(int level : claimedRewards){
             Bukkit.getLogger().info(""+level);
         }
+        this.toggleScoreboard = toggleScoreboard;
     }
 
     public UUID getUuid() { return uuid; }
@@ -63,5 +65,12 @@ public class PlayerData {
     }
     public boolean isRewardClaimed(int level){
         return claimedRewards.contains(level);
+    }
+    public boolean getIsScoreboard() {
+        return toggleScoreboard;
+    }
+
+    public void setScoreboard(boolean toggleScore) {
+        toggleScoreboard = toggleScore;
     }
 }

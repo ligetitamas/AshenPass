@@ -4,10 +4,7 @@ import me.ltommi.ashenPass.listeners.cache.BlockPlaceListener;
 import me.ltommi.ashenPass.listeners.cache.PlayerJoinListener;
 import me.ltommi.ashenPass.listeners.cache.PlayerQuitListener;
 import me.ltommi.ashenPass.listeners.quest.*;
-import me.ltommi.ashenPass.managers.DailyManager;
-import me.ltommi.ashenPass.managers.DatabaseManager;
-import me.ltommi.ashenPass.managers.RewardManager;
-import me.ltommi.ashenPass.managers.WeeklyManager;
+import me.ltommi.ashenPass.managers.*;
 import me.ltommi.ashenPass.utils.player.PlayerCache;
 import me.ltommi.ashenPass.utils.quest.QuestCategory;
 import org.bukkit.Location;
@@ -27,6 +24,7 @@ public final class Main extends JavaPlugin {
     private final Map<Location, Material> blockCache = new HashMap<>();
     private Map<QuestCategory, ConfigurationSection> categoryConfigs;
     private RewardManager rewardManager;
+    private ScoreboardManager scoreboardManager;
 
     @Override
     public void onEnable() {
@@ -43,6 +41,8 @@ public final class Main extends JavaPlugin {
         databaseManager.createTables();
 
         rewardManager = new RewardManager();
+
+        scoreboardManager = new ScoreboardManager();
 
         dailyManager = new DailyManager();
         dailyManager.loadQuests();
@@ -89,6 +89,9 @@ public final class Main extends JavaPlugin {
     }
     public RewardManager getRewardManager(){
         return rewardManager;
+    }
+    public ScoreboardManager getScoreboardManager(){
+        return scoreboardManager;
     }
     public DailyManager getDailyManager(){ return dailyManager;}
     public WeeklyManager getWeeklyManager(){ return weeklyManager;}
