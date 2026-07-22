@@ -1,12 +1,15 @@
 package me.ltommi.ashenPass;
 
+import me.ltommi.ashenCore.modules.ConfigManager;
 import me.ltommi.ashenPass.listeners.cache.BlockPlaceListener;
 import me.ltommi.ashenPass.listeners.cache.PlayerJoinListener;
 import me.ltommi.ashenPass.listeners.cache.PlayerQuitListener;
 import me.ltommi.ashenPass.listeners.quest.*;
 import me.ltommi.ashenPass.managers.*;
+import me.ltommi.ashenPass.placeholder.AshenPassExpansion;
 import me.ltommi.ashenPass.utils.player.PlayerCache;
 import me.ltommi.ashenPass.utils.quest.QuestCategory;
+import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.configuration.ConfigurationSection;
@@ -40,6 +43,7 @@ public final class Main extends JavaPlugin {
         databaseManager.connect();
         databaseManager.createTables();
 
+
         rewardManager = new RewardManager();
 
         scoreboardManager = new ScoreboardManager();
@@ -55,6 +59,10 @@ public final class Main extends JavaPlugin {
         categoryConfigs = ConfigLoader.getCategories();
 
         VaultEconomy.init(this);
+
+        if (Bukkit.getPluginManager().isPluginEnabled("PlaceholderAPI")) { //
+            new AshenPassExpansion().register();
+        }
 
         this.getCommand("pass").setExecutor(new PassCommand());
 

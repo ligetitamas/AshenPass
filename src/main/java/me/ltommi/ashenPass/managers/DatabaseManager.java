@@ -62,12 +62,14 @@ public class DatabaseManager {
     private void createPlayerTable(){
         String sql = """
             
-            CREATE TABLE IF NOT EXISTS ashenPass_player_data (
-                id INT AUTO_INCREMENT PRIMARY KEY,
-                player_uuid VARCHAR(64) NOT NULL,
-                pass_xp INT NOT NULL,
-                toggle_scoreboard BOOL NOT NULL
-            );
+                CREATE TABLE IF NOT EXISTS ashenPass_player_data (
+                  id INT AUTO_INCREMENT PRIMARY KEY,
+                  player_uuid VARCHAR(64) NOT NULL UNIQUE,
+                  pass_xp INT NOT NULL DEFAULT 0,
+                  toggle_scoreboard BOOLEAN NOT NULL DEFAULT TRUE,
+                  completed_daily INT NOT NULL DEFAULT 0,
+                  completed_weekly INT NOT NULL DEFAULT 0
+              );
             """;
 
         try (Connection connection = getConnection();
@@ -197,12 +199,15 @@ public class DatabaseManager {
         int bpXp = getPlayerPassXp(uuid);
         ArrayList<Integer> claimedRewards = getPlayerClaimedRewards(uuid);
 
-        boolean toggleScoreboard = getPlayerScorevoard(uuid);
+        boolean toggleScoreboard = getPlayerScoreboard(uuid);
 
-        return new PlayerData(uuid, dailyQuests, weeklyCompletedQuests, weeklyActiveQuest, bpXp, claimedRewards, toggleScoreboard);
+        int completed_daily = getPlayerCompletedQuests(uuid, "daily");
+        int completed_weekly = getPlayerCompletedQuests(uuid, "weekly");
+
+        return new PlayerData(uuid, dailyQuests, weeklyCompletedQuests, weeklyActiveQuest, bpXp, claimedRewards, toggleScoreboard, completed_daily, completed_weekly);
     }
 
-    private boolean getPlayerScorevoard(UUID uuid){
+    private boolean getPlayerScoreboard(UUID uuid){
         boolean toggleScoreboard = false;
         String sql = "SELECT toggle_scoreboard FROM ashenPass_player_data WHERE player_uuid = ?";
 
@@ -351,6 +356,29 @@ public class DatabaseManager {
         return passXp;
     }
 
+    private int getPlayerCompletedQuests(UUID uuid, String type){
+        int completed = 0;
+
+        String sql = "SELECT * FROM ashenPass_player_data WHERE player_uuid = ?";
+
+        try (Connection connection = getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+
+            statement.setString(1, uuid.toString());
+
+            try (ResultSet rs = statement.executeQuery()) {
+                while (rs.next()) {
+                    completed = rs.getInt("completed_"+type);
+                }
+            }
+
+        } catch (SQLException e) {
+            Bukkit.getLogger().severe("Failed to load player data: " + e.getMessage());
+        }
+
+        return completed;
+    }
+
     public void savePlayer(PlayerData data) {
         saveDailyProgress(data);
         saveWeeklyProgress(data);
@@ -468,8 +496,8 @@ public class DatabaseManager {
         String deleteSql = "DELETE FROM ashenPass_player_data WHERE player_uuid = ?";
 
         String insertSql = """
-        INSERT INTO ashenPass_player_data (player_uuid, pass_xp, toggle_scoreboard)
-        VALUES (?, ?, ?)
+        INSERT INTO ashenPass_player_data (player_uuid, pass_xp, toggle_scoreboard, completed_daily, completed_weekly)
+        VALUES (?, ?, ?, ?,?)
     """;
 
         try (Connection connection = getConnection()) {
@@ -484,6 +512,8 @@ public class DatabaseManager {
                 insert.setString(1, data.getUuid().toString());
                 insert.setInt(2, data.getPassXp());
                 insert.setBoolean(3, data.getIsScoreboard());
+                insert.setInt(4, data.getCompleted_daily());
+                insert.setInt(5, data.getCompleted_weekly());
 
                 insert.addBatch();
                 insert.executeBatch();

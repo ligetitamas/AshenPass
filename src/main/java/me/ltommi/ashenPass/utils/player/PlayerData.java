@@ -17,17 +17,22 @@ public class PlayerData {
     private int passXp;
     private boolean toggleScoreboard;
 
-    public PlayerData(UUID uuid, ArrayList<ActiveQuest> quests, ArrayList<QuestDefinition> weeklyCompletedQuests, ActiveQuest weeklyActiveQuest, int bpXp, ArrayList<Integer> claimedRewards, boolean toggleScoreboard) {
+    private int completed_daily;
+    private int completed_weekly;
+    private int completed_all;
+
+    public PlayerData(UUID uuid, ArrayList<ActiveQuest> quests, ArrayList<QuestDefinition> weeklyCompletedQuests, ActiveQuest weeklyActiveQuest, int bpXp, ArrayList<Integer> claimedRewards, boolean toggleScoreboard, int completed_daily, int completed_weekly) {
         this.uuid = uuid;
         this.dailyQuests = quests;
         this.weeklyCompletedQuests = weeklyCompletedQuests;
         this.weeklyActiveQuest = weeklyActiveQuest;
         this.passXp = bpXp;
         this.claimedRewards = claimedRewards;
-        for(int level : claimedRewards){
-            Bukkit.getLogger().info(""+level);
-        }
         this.toggleScoreboard = toggleScoreboard;
+
+        this.completed_daily = completed_daily;
+        this.completed_weekly = completed_weekly;
+        this.completed_all = completed_daily+completed_weekly;
     }
 
     public UUID getUuid() { return uuid; }
@@ -39,6 +44,7 @@ public class PlayerData {
     }
     public void addWeeklyCompletedQuest(QuestDefinition quest){
         weeklyCompletedQuests.add(quest);
+        completed_weekly++;
     }
     public ActiveQuest getWeeklyActiveQuest(){
         return weeklyActiveQuest;
@@ -70,7 +76,23 @@ public class PlayerData {
         return toggleScoreboard;
     }
 
+    public int getCompleted_daily(){
+        return completed_daily;
+    }
+
+    public int getCompleted_weekly(){
+        return completed_weekly;
+    }
+
+    public int getCompleted_all(){
+        return completed_all;
+    }
+
     public void setScoreboard(boolean toggleScore) {
         toggleScoreboard = toggleScore;
+    }
+
+    public void addDailyCompletedQuest() {
+        completed_daily++;
     }
 }

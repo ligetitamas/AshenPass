@@ -52,6 +52,9 @@ public class ActiveQuest {
             data.setWeeklyActiveQuest(null);
             data.addWeeklyCompletedQuest(this.quest);
         }
+        else{
+            data.addDailyCompletedQuest();
+        }
 
         player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 1.0f, 1.0f);
 

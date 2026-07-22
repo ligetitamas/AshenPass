@@ -6,3 +6,5 @@ commands:
   pass:
     description: Pass related commands
     usage: /<command>
+depend:
+  - "PlaceholderAPI"
