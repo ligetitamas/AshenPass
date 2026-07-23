@@ -1,5 +1,6 @@
 package me.ltommi.ashenPass.utils;
 
+import me.ltommi.ashenCore.modules.IAHelper;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.configuration.ConfigurationSection;
@@ -16,7 +17,15 @@ public class Reward {
 
     public Reward(int level,ConfigurationSection section){
         this.level = level;
-        ItemStack icon = new ItemStack(Material.valueOf(section.getString("icon")));
+
+        String iconID = section.getString("icon");
+        ItemStack icon;
+        if(iconID.contains(":")){
+            icon = IAHelper.getItem(iconID);
+        }
+        else{
+            icon = new ItemStack(Material.valueOf(iconID));
+        }
         ItemMeta meta = icon.getItemMeta();
         meta.setDisplayName(section.getString("display_name"));
         meta.setLore(section.getStringList("lore"));
