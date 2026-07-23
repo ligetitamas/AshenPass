@@ -3,9 +3,9 @@ package me.ltommi.ashenPass.menus;
 import dev.triumphteam.gui.builder.item.ItemBuilder;
 import dev.triumphteam.gui.guis.Gui;
 import dev.triumphteam.gui.guis.GuiItem;
+import me.ltommi.ashenCore.modules.TextFormatter;
 import me.ltommi.ashenPass.Main;
 import me.ltommi.ashenPass.utils.Reward;
-import me.ltommi.ashenPass.utils.TextFormatter;
 import me.ltommi.ashenPass.utils.player.PlayerData;
 import me.ltommi.ashenPass.utils.quest.ActiveQuest;
 import me.ltommi.ashenPass.utils.quest.QuestCategory;
@@ -116,7 +116,7 @@ public class MainMenu {
     private GuiItem createWeeklyQuestsItem(Gui gui,Player player){
         ItemStack item = new ItemStack(Material.CRAFTING_TABLE);
         ItemMeta meta = item.getItemMeta();
-        meta.setDisplayName(TextFormatter.color("&#FA9358Heti Küldetések"));
+        meta.setDisplayName(TextFormatter.Format("&#FA9358Heti Küldetések"));
         item.setItemMeta(meta);
 
         GuiItem guiItem = ItemBuilder.from(item).asGuiItem(event -> {
@@ -128,11 +128,11 @@ public class MainMenu {
     private GuiItem createDailyItem(ActiveQuest quest, int index){
         ItemStack item = quest.getQuest().getIcon();
         ItemMeta meta = item.getItemMeta();
-        meta.setDisplayName(TextFormatter.color("&#FA9358#"+(index+1)+" Küldetés"));
+        meta.setDisplayName(TextFormatter.Format("&#FA9358#"+(index+1)+" Küldetés"));
 
         List<String> lore = new ArrayList<>();
         for(String line : quest.getQuest().getLore()){
-            lore.add(TextFormatter.color(line));
+            lore.add(TextFormatter.Format(line));
         }
         lore.add(ChatColor.WHITE+""+quest.getProgress()+"/"+quest.getQuest().getRequiredAmount());
 
@@ -153,11 +153,11 @@ public class MainMenu {
 
         ItemStack item = quest.getQuest().getIcon();
         ItemMeta meta = item.getItemMeta();
-        meta.setDisplayName(TextFormatter.color("&#FA9358Heti Küldetés"));
+        meta.setDisplayName(TextFormatter.Format("&#FA9358Heti Küldetés"));
 
         List<String> lore = new ArrayList<>();
         for(String line : quest.getQuest().getLore()){
-            lore.add(TextFormatter.color(line));
+            lore.add(TextFormatter.Format(line));
         }
         lore.add(ChatColor.WHITE+""+quest.getProgress()+"/"+quest.getQuest().getRequiredAmount());
         meta.setLore(lore);
@@ -171,13 +171,13 @@ public class MainMenu {
     private GuiItem createInfoItem(Player player){
         ItemStack head = new ItemStack(Material.PLAYER_HEAD);
         SkullMeta meta = (SkullMeta) head.getItemMeta();
-        meta.setDisplayName(TextFormatter.color("&#FA9358Információk"));
+        meta.setDisplayName(TextFormatter.Format("&#FA9358Információk"));
 
         meta.setOwningPlayer(player);
 
         List<String> lore = new ArrayList<>();
         lore.add("");
-        lore.add(TextFormatter.color("&#314158Pass szint blablabla"));
+        lore.add(TextFormatter.Format("&#314158Pass szint blablabla"));
         meta.setLore(lore);
         head.setItemMeta(meta);
 

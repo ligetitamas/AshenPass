@@ -1,7 +1,7 @@
 package me.ltommi.ashenPass.managers;
 
+import me.ltommi.ashenCore.modules.TextFormatter;
 import me.ltommi.ashenPass.Main;
-import me.ltommi.ashenPass.utils.TextFormatter;
 import me.ltommi.ashenPass.utils.player.PlayerData;
 import me.ltommi.ashenPass.utils.quest.ActiveQuest;
 import org.bukkit.Bukkit;
@@ -29,7 +29,7 @@ public class ScoreboardManager {
         Objective obj = board.registerNewObjective(
                 "daily",
                 Criteria.DUMMY,
-                TextFormatter.color("&#FA9358&lAshenPass")
+                TextFormatter.Format("&#FA9358&lAshenPass")
         );
 
         obj.setDisplaySlot(DisplaySlot.SIDEBAR);
@@ -48,32 +48,32 @@ public class ScoreboardManager {
         if (obj == null) return;
 
         board.getEntries().forEach(board::resetScores);
-        obj.getScore(TextFormatter.color("&a")).setScore(13);
-        obj.getScore(TextFormatter.color("&a&a")).setScore(12);
-        obj.getScore(TextFormatter.color("&6&lNapi Küldetések")).setScore(11);
-        obj.getScore(TextFormatter.color("&a&a&a")).setScore(10);
+        obj.getScore(TextFormatter.Format("&a")).setScore(13);
+        obj.getScore(TextFormatter.Format("&a&a")).setScore(12);
+        obj.getScore(TextFormatter.Format("&6&lNapi Küldetések")).setScore(11);
+        obj.getScore(TextFormatter.Format("&a&a&a")).setScore(10);
 
         int index = 0;
         for(ActiveQuest quest : data.getDailyQuests()){
             if(quest.isCompleted()){
-                obj.getScore(TextFormatter.color("  &e#"+(index+1)+" &fKüldetés&6 "+ quest.getProgress()+"/"+quest.getQuest().getRequiredAmount()+" &a✔")).setScore(9-index);
+                obj.getScore(TextFormatter.Format("  &e#"+(index+1)+" &fKüldetés&6 "+ quest.getProgress()+"/"+quest.getQuest().getRequiredAmount()+" &a✔")).setScore(9-index);
             }
             else{
-                obj.getScore(TextFormatter.color("  &e#"+(index+1)+" &fKüldetés&6 " + quest.getProgress()+"/"+quest.getQuest().getRequiredAmount())).setScore(9-index);
+                obj.getScore(TextFormatter.Format("  &e#"+(index+1)+" &fKüldetés&6 " + quest.getProgress()+"/"+quest.getQuest().getRequiredAmount())).setScore(9-index);
             }
 
             index++;
         }
         
-        obj.getScore(TextFormatter.color("&a&a&a&a&a")).setScore(4);
-        obj.getScore(TextFormatter.color("&6&lHeti Aktív Küldetés")).setScore(3);
-        obj.getScore(TextFormatter.color("&a&a&a&a&a&a")).setScore(2);
+        obj.getScore(TextFormatter.Format("&a&a&a&a&a")).setScore(4);
+        obj.getScore(TextFormatter.Format("&6&lHeti Aktív Küldetés")).setScore(3);
+        obj.getScore(TextFormatter.Format("&a&a&a&a&a&a")).setScore(2);
         if(data.getWeeklyActiveQuest()!=null){
             ActiveQuest quest = data.getWeeklyActiveQuest();
-            obj.getScore(TextFormatter.color("  "+quest.getQuest().getDisplayName() + quest.getProgress())+"/"+quest.getQuest().getRequiredAmount()).setScore(1);
+            obj.getScore(TextFormatter.Format("  "+quest.getQuest().getDisplayName() + quest.getProgress())+"/"+quest.getQuest().getRequiredAmount()).setScore(1);
         }
         else{
-            obj.getScore(TextFormatter.color("  &c--------------")).setScore(1);
+            obj.getScore(TextFormatter.Format("  &c--------------")).setScore(1);
         }
 
     }

@@ -1,12 +1,10 @@
 package me.ltommi.ashenPass.utils.quest;
 
 
+import me.ltommi.ashenCore.modules.TextFormatter;
 import me.ltommi.ashenPass.Main;
 import me.ltommi.ashenPass.VaultEconomy;
-import me.ltommi.ashenPass.utils.TextFormatter;
 import me.ltommi.ashenPass.utils.player.PlayerData;
-import net.md_5.bungee.api.ChatMessageType;
-import net.md_5.bungee.api.chat.TextComponent;
 import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 
@@ -59,8 +57,8 @@ public class ActiveQuest {
         player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 1.0f, 1.0f);
 
         player.sendTitle(
-            TextFormatter.color("&aKüldetés Teljesítve"),
-            TextFormatter.color(quest.getDisplayName()),
+            TextFormatter.Format("&aKüldetés Teljesítve"),
+            TextFormatter.Format(quest.getDisplayName()),
             10,60,10
         );
 

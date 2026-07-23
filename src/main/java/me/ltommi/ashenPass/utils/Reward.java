@@ -1,6 +1,7 @@
 package me.ltommi.ashenPass.utils;
 
 import me.ltommi.ashenCore.modules.IAHelper;
+import me.ltommi.ashenCore.modules.TextFormatter;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.configuration.ConfigurationSection;
@@ -27,7 +28,7 @@ public class Reward {
             icon = new ItemStack(Material.valueOf(iconID));
         }
         ItemMeta meta = icon.getItemMeta();
-        meta.setDisplayName(section.getString("display_name"));
+        meta.setDisplayName(TextFormatter.Format(section.getString("display_name")));
         meta.setLore(section.getStringList("lore"));
         icon.setItemMeta(meta);
 

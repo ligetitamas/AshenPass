@@ -3,8 +3,8 @@ package me.ltommi.ashenPass.menus;
 import dev.triumphteam.gui.builder.item.ItemBuilder;
 import dev.triumphteam.gui.guis.Gui;
 import dev.triumphteam.gui.guis.GuiItem;
+import me.ltommi.ashenCore.modules.TextFormatter;
 import me.ltommi.ashenPass.Main;
-import me.ltommi.ashenPass.utils.TextFormatter;
 import me.ltommi.ashenPass.utils.player.PlayerData;
 import me.ltommi.ashenPass.utils.quest.ActiveQuest;
 import me.ltommi.ashenPass.utils.quest.QuestCategory;
@@ -79,10 +79,10 @@ public class WeeklyQuestsMenu {
     private GuiItem createCategoryItem(QuestCategory category, ConfigurationSection config, Gui gui, Player player){
         ItemStack item = new ItemStack(Material.valueOf(config.getString("icon")));
         ItemMeta meta = item.getItemMeta();
-        meta.setDisplayName(TextFormatter.color(config.getString("display_name")));
+        meta.setDisplayName(TextFormatter.Format(config.getString("display_name")));
         List<String> lore = new ArrayList<>();
         for(String line : config.getStringList("lore")){
-            lore.add(TextFormatter.color(line));
+            lore.add(TextFormatter.Format(line));
         }
         if(category == selectedCategory){
             meta.setEnchantmentGlintOverride(true);
@@ -131,11 +131,11 @@ public class WeeklyQuestsMenu {
 
         ItemStack item = quest.getQuest().getIcon();
         ItemMeta meta = item.getItemMeta();
-        meta.setDisplayName(TextFormatter.color("&#FA9358Heti Küldetés"));
+        meta.setDisplayName(TextFormatter.Format("&#FA9358Heti Küldetés"));
 
         List<String> lore = new ArrayList<>();
         for(String line : quest.getQuest().getLore()){
-            lore.add(TextFormatter.color(line));
+            lore.add(TextFormatter.Format(line));
         }
         lore.add(ChatColor.WHITE+""+quest.getProgress()+"/"+quest.getQuest().getRequiredAmount());
         meta.setLore(lore);
@@ -149,13 +149,13 @@ public class WeeklyQuestsMenu {
     private GuiItem createInfoItem(Player player){
         ItemStack head = new ItemStack(Material.PLAYER_HEAD);
         SkullMeta meta = (SkullMeta) head.getItemMeta();
-        meta.setDisplayName(TextFormatter.color("&#FA9358Információk"));
+        meta.setDisplayName(TextFormatter.Format("&#FA9358Információk"));
 
         meta.setOwningPlayer(player);
 
         List<String> lore = new ArrayList<>();
         lore.add("");
-        lore.add(TextFormatter.color("&#314158Pass szint blablabla"));
+        lore.add(TextFormatter.Format("&#314158Pass szint blablabla"));
         meta.setLore(lore);
         head.setItemMeta(meta);
 
