@@ -24,6 +24,10 @@ public class RewardManager {
         return freePass.size();
     }
 
+    public int getMaxPage(){
+        return (int)Math.ceil((double)(freePass.size()/5));
+    }
+
     public Reward getReward(int level){
         return freePass.get(level);
     }

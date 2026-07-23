@@ -10,6 +10,7 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 
 import java.util.ArrayList;
+import java.util.List;
 
 public class Reward {
     private int level;
@@ -25,11 +26,15 @@ public class Reward {
             icon = IAHelper.getItem(iconID);
         }
         else{
-            icon = new ItemStack(Material.valueOf(iconID));
+            icon = new ItemStack(Material.valueOf(iconID.toUpperCase()));
         }
         ItemMeta meta = icon.getItemMeta();
         meta.setDisplayName(TextFormatter.Format(section.getString("display_name")));
-        meta.setLore(section.getStringList("lore"));
+        List<String> lore = new ArrayList<>();
+        for(String line : section.getStringList("lore")){
+            lore.add(TextFormatter.Format(line));
+        }
+        meta.setLore(lore);
         icon.setItemMeta(meta);
 
         this.icon = icon;

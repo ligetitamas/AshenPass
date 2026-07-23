@@ -10,6 +10,7 @@ import me.ltommi.ashenPass.utils.player.PlayerData;
 import me.ltommi.ashenPass.utils.quest.ActiveQuest;
 import me.ltommi.ashenPass.utils.quest.QuestCategory;
 import net.kyori.adventure.text.Component;
+import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
 import org.bukkit.Sound;
@@ -29,14 +30,15 @@ public class MainMenu {
     private static final int WEEKLY_ACTIVE_SLOT = 44;
     private static final int WEEKLY_QUESTS_SLOT = 35;
     private static final int[] FREE_PASS_SLOTS = {29,30,31,32,33};
+    private static final int[] NEXT_PAGE_SLOTS = {16,25,34};
+    private static final int[] PREV_PAGE_SLOTS = {10,19,28};
 
     private Player player;
 
-    private int page;
+    private int page = 1;
 
-    public MainMenu(Player player, int page){
+    public MainMenu(Player player){
         this.player = player;
-        this.page = page;
     }
 
     public void openMenu(){
@@ -57,12 +59,33 @@ public class MainMenu {
             gui.setItem(QUEST_SLOTS[i], createDailyItem(quests.get(i), i));
         }
 
-        int index = 0;
+        for(int slot : PREV_PAGE_SLOTS){
+            gui.addSlotAction(slot, event -> {
+                event.setCancelled(true);
+                if(!MenuUtils.isPureLeftClick(event)) return;
 
-        for(Reward reward : Main.getInstance().getRewardManager().getRewardPage(page)){
-            gui.setItem(FREE_PASS_SLOTS[index], createRewardItem(player,reward));
-            index++;
+                if(page>1){
+                    page--;
+                    loadRewards(gui, page);
+
+                }
+            });
         }
+
+        for(int slot : NEXT_PAGE_SLOTS){
+            gui.addSlotAction(slot, event -> {
+                event.setCancelled(true);
+                if(!MenuUtils.isPureLeftClick(event)) return;
+
+                if(page<Main.getInstance().getRewardManager().getMaxPage()){
+                    page++;
+                    loadRewards(gui, page);
+                }
+            });
+        }
+
+
+        loadRewards(gui, page);
 
         gui.setItem(INFO_SLOT, createInfoItem(player));
 
@@ -103,7 +126,7 @@ public class MainMenu {
                     reward.executeReward(player);
                     player.sendMessage(ChatColor.GREEN+"Jutalom begyűjtve");
 
-                    new MainMenu(player, 1).openMenu();
+                    new MainMenu(player).openMenu();
                 }
                 else{
                     player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS,1,1);
@@ -111,6 +134,14 @@ public class MainMenu {
             }
         });
         return guiItem;
+    }
+
+    private void loadRewards(Gui gui, int page){
+        int index = 0;
+        for(Reward reward : Main.getInstance().getRewardManager().getRewardPage(page)){
+            gui.updateItem(FREE_PASS_SLOTS[index], createRewardItem(player,reward));
+            index++;
+        }
     }
 
     private GuiItem createWeeklyQuestsItem(Gui gui,Player player){
