@@ -145,7 +145,7 @@ public class DatabaseManager {
             CREATE TABLE IF NOT EXISTS ashenPass_rewards_data (
                 id INT AUTO_INCREMENT PRIMARY KEY,
                 player_uuid VARCHAR(36) NOT NULL,
-                reward_level INT NOT NULL
+                reward_level VARCHAR(36) NOT NULL
             );
     """;
 
@@ -197,7 +197,7 @@ public class DatabaseManager {
             }
         }
         int bpXp = getPlayerPassXp(uuid);
-        ArrayList<Integer> claimedRewards = getPlayerClaimedRewards(uuid);
+        ArrayList<String> claimedRewards = getPlayerClaimedRewards(uuid);
 
         boolean toggleScoreboard = getPlayerScoreboard(uuid);
 
@@ -309,8 +309,8 @@ public class DatabaseManager {
         return result;
     }
 
-    private ArrayList<Integer> getPlayerClaimedRewards(UUID uuid){
-        ArrayList<Integer> claimedRewards = new ArrayList<>();
+    private ArrayList<String> getPlayerClaimedRewards(UUID uuid){
+        ArrayList<String> claimedRewards = new ArrayList<>();
 
         String sql = "SELECT * FROM ashenPass_rewards_data WHERE player_uuid = ?";
 
@@ -321,7 +321,7 @@ public class DatabaseManager {
 
             try (ResultSet rs = statement.executeQuery()) {
                 while (rs.next()) {
-                    int rewardLevel = rs.getInt("reward_level");
+                    String rewardLevel = rs.getString("reward_level");
                     claimedRewards.add(rewardLevel);
                 }
             }
@@ -477,10 +477,10 @@ public class DatabaseManager {
 
             try (PreparedStatement insert = connection.prepareStatement(insertSql)) {
 
-                for (int level : data.getClaimedRewards()) {
+                for (String level : data.getClaimedRewards()) {
 
                     insert.setString(1, data.getUuid().toString());
-                    insert.setInt(2, level);
+                    insert.setString(2, level);
 
                     insert.addBatch();
                 }

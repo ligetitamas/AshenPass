@@ -16,9 +16,11 @@ public class Reward {
     private int level;
     private ItemStack icon;
     private ArrayList<String> commands;
+    private String name;
 
     public Reward(int level,ConfigurationSection section){
         this.level = level;
+        this.name = section.getString("display_name");
 
         String iconID = section.getString("icon");
         ItemStack icon;
@@ -29,7 +31,7 @@ public class Reward {
             icon = new ItemStack(Material.valueOf(iconID.toUpperCase()));
         }
         ItemMeta meta = icon.getItemMeta();
-        meta.setDisplayName(TextFormatter.Format(section.getString("display_name")));
+        meta.setDisplayName(TextFormatter.Format(name));
         List<String> lore = new ArrayList<>();
         for(String line : section.getStringList("lore")){
             lore.add(TextFormatter.Format(line));
@@ -42,10 +44,13 @@ public class Reward {
         this.commands = new ArrayList<>(section.getStringList("commands"));
     }
     public ItemStack getIcon(){
-        return icon;
+        return new ItemStack(icon);
     }
     public int getLevel(){
         return level;
+    }
+    public String getName(){
+        return name;
     }
 
     public void executeReward(Player player){

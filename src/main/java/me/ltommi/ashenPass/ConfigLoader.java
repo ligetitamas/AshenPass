@@ -34,6 +34,10 @@ public class ConfigLoader {
         return quest;
     }
 
+    public static String getPremiumPermission(){
+        return Main.getInstance().getConfig().getString("premium-permission");
+    }
+
     public static Set<String> getDailyQuestKeys(){
 
         File file = new File(Main.getInstance().getDataFolder(), "dailyQuests.yml");
@@ -69,6 +73,12 @@ public class ConfigLoader {
     }
     public static ConfigurationSection getFreeRewards(){
         File file = new File(Main.getInstance().getDataFolder(), "freePass.yml");
+        FileConfiguration rewardConfig = YamlConfiguration.loadConfiguration(file);
+        return rewardConfig.getConfigurationSection("rewards");
+    }
+
+    public static ConfigurationSection getPremiumRewards() {
+        File file = new File(Main.getInstance().getDataFolder(), "premiumPass.yml");
         FileConfiguration rewardConfig = YamlConfiguration.loadConfiguration(file);
         return rewardConfig.getConfigurationSection("rewards");
     }

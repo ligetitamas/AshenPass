@@ -3,6 +3,7 @@ package me.ltommi.ashenPass.menus;
 import dev.triumphteam.gui.builder.item.ItemBuilder;
 import dev.triumphteam.gui.guis.Gui;
 import dev.triumphteam.gui.guis.GuiItem;
+import me.ltommi.ashenCore.modules.IAHelper;
 import me.ltommi.ashenCore.modules.TextFormatter;
 import me.ltommi.ashenPass.Main;
 import me.ltommi.ashenPass.utils.player.PlayerData;
@@ -33,6 +34,7 @@ public class WeeklyQuestsMenu {
     private static  int[] QUEST_SLOTS = { 19,20,21,22,23,24,25,28,29,30,31,32,33,34,37,38,39,40,41,42};
     private static int INFO_SLOT = 17;
     private static int WEEKLY_ACTIVE_SLOT = 44;
+    private static int BACK_SLOT = 35;
 
     public WeeklyQuestsMenu(Player player, QuestCategory category){
         this.player = player;
@@ -55,6 +57,7 @@ public class WeeklyQuestsMenu {
         ArrayList<QuestDefinition> quests = Main.getInstance().getWeeklyManager().getWeeklyQuests();
 
         gui.setItem(INFO_SLOT, createInfoItem(player));
+        gui.setItem(BACK_SLOT, createBackItem());
 
         ActiveQuest weeklyQuest = Main.getInstance().getPlayerCache().get(player.getUniqueId()).getWeeklyActiveQuest();
         if(weeklyQuest != null){
@@ -95,6 +98,19 @@ public class WeeklyQuestsMenu {
             new WeeklyQuestsMenu(player, category).openMenu();
         });
 
+        return guiItem;
+    }
+    private GuiItem createBackItem(){
+        ItemStack item = IAHelper.getItem("ashen_gui:arrow_back");
+        ItemMeta meta = item.getItemMeta();
+        meta.setDisplayName(TextFormatter.Format("&#FA9358vissza a főmenübe"));
+        item.setItemMeta(meta);
+        GuiItem guiItem = ItemBuilder.from(item).asGuiItem(event -> {
+            event.setCancelled(true);
+            if(MenuUtils.isPureLeftClick(event)){
+               new MainMenu(player, 1).openMenu();
+            }
+        });
         return guiItem;
     }
 
@@ -147,6 +163,9 @@ public class WeeklyQuestsMenu {
     }
 
     private GuiItem createInfoItem(Player player){
+        String tier = player.hasPermission(Main.getInstance().getPremium_permission())? "&#ffde47&lPrémium" : "&#d8d8d8&lIngyenes";
+        int level = Main.getInstance().getPlayerCache().get(player.getUniqueId()).getPassLevel();
+
         ItemStack head = new ItemStack(Material.PLAYER_HEAD);
         SkullMeta meta = (SkullMeta) head.getItemMeta();
         meta.setDisplayName(TextFormatter.Format("&#FA9358Információk"));
@@ -155,7 +174,8 @@ public class WeeklyQuestsMenu {
 
         List<String> lore = new ArrayList<>();
         lore.add("");
-        lore.add(TextFormatter.Format("&#314158Pass szint blablabla"));
+        lore.add(TextFormatter.Format("&#D6D9CETípus: "+tier));
+        lore.add(TextFormatter.Format("&#D6D9CEElőrehaladás: &#9dcf4c&l"+level)+". szint");
         meta.setLore(lore);
         head.setItemMeta(meta);
 

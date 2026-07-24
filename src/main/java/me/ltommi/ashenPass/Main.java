@@ -28,6 +28,7 @@ public final class Main extends JavaPlugin {
     private Map<QuestCategory, ConfigurationSection> categoryConfigs;
     private RewardManager rewardManager;
     private ScoreboardManager scoreboardManager;
+    private String premium_permission;
 
     @Override
     public void onEnable() {
@@ -57,6 +58,8 @@ public final class Main extends JavaPlugin {
         playerCache = new PlayerCache();
 
         categoryConfigs = ConfigLoader.getCategories();
+
+        premium_permission = ConfigLoader.getPremiumPermission();
 
         VaultEconomy.init(this);
 
@@ -109,5 +112,8 @@ public final class Main extends JavaPlugin {
     public Map<Location, Material> getBlockCache(){ return blockCache;}
     public Map<QuestCategory, ConfigurationSection> getCategoryConfigs(){
         return categoryConfigs;
+    }
+    public String getPremium_permission(){
+        return premium_permission;
     }
 }

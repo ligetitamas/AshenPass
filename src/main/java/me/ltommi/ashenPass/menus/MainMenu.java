@@ -3,6 +3,7 @@ package me.ltommi.ashenPass.menus;
 import dev.triumphteam.gui.builder.item.ItemBuilder;
 import dev.triumphteam.gui.guis.Gui;
 import dev.triumphteam.gui.guis.GuiItem;
+import me.ltommi.ashenCore.modules.IAHelper;
 import me.ltommi.ashenCore.modules.TextFormatter;
 import me.ltommi.ashenPass.Main;
 import me.ltommi.ashenPass.utils.Reward;
@@ -30,15 +31,17 @@ public class MainMenu {
     private static final int WEEKLY_ACTIVE_SLOT = 44;
     private static final int WEEKLY_QUESTS_SLOT = 35;
     private static final int[] FREE_PASS_SLOTS = {29,30,31,32,33};
+    private static final int[] PREMIUM_PASS_SLOTS = {11,12,13,14,15};
     private static final int[] NEXT_PAGE_SLOTS = {16,25,34};
     private static final int[] PREV_PAGE_SLOTS = {10,19,28};
 
     private Player player;
 
-    private int page = 1;
+    private int page;
 
-    public MainMenu(Player player){
+    public MainMenu(Player player, int page){
         this.player = player;
+        this.page = page;
     }
 
     public void openMenu(){
@@ -99,18 +102,30 @@ public class MainMenu {
         return gui;
     }
 
-    private GuiItem createRewardItem(Player player, Reward reward){
-        ItemStack item = new ItemStack(reward.getIcon());
+    private GuiItem createRewardItem(Player player, Reward reward, String type){
+        PlayerData data = Main.getInstance().getPlayerCache().get(player.getUniqueId());
+        ItemStack item;
+
+        if(data.getClaimedRewards().contains(type+reward.getLevel())){
+            item = IAHelper.getItem("ashen_gui:tick");
+            ItemMeta meta = item.getItemMeta();
+            meta.setDisplayName(TextFormatter.Format(reward.getName()));
+            item.setItemMeta(meta);
+
+        }
+        else{
+            item = reward.getIcon();
+        }
 
         ItemMeta meta = item.getItemMeta();
-        List<String> lore = new ArrayList<>(meta.getLore());
+        List<String> lore = meta.getLore() == null ? new ArrayList<>() : new ArrayList<>(meta.getLore());
 
-        PlayerData data = Main.getInstance().getPlayerCache().get(player.getUniqueId());
-        if(data.getClaimedRewards().contains(reward.getLevel())){
+        if(data.getClaimedRewards().contains(type+reward.getLevel())){
             lore.add("");
             lore.add(ChatColor.RED+"Jutalom begyűjtve");
         }
         else if(data.getPassLevel()>= reward.getLevel()){
+            meta.setEnchantmentGlintOverride(true);
             lore.add("");
             lore.add(ChatColor.GREEN+"Jutalom elérhető");
         }
@@ -121,15 +136,21 @@ public class MainMenu {
             event.setCancelled(true);
 
             if(MenuUtils.isPureLeftClick(event)){
-                if(data.getPassLevel()>= reward.getLevel() && !data.isRewardClaimed(reward.getLevel())){
-                    data.addClaimedReward(reward.getLevel());
-                    reward.executeReward(player);
-                    player.sendMessage(ChatColor.GREEN+"Jutalom begyűjtve");
-
-                    new MainMenu(player).openMenu();
+                if(type.equals("premium") && !player.hasPermission(Main.getInstance().getPremium_permission())){
+                    player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS,1,1);
                 }
                 else{
-                    player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS,1,1);
+                    if(data.getPassLevel()>= reward.getLevel() && !data.isRewardClaimed(type+reward.getLevel())){
+                        data.addClaimedReward(type+reward.getLevel());
+                        reward.executeReward(player);
+                        player.sendMessage(ChatColor.GREEN+"Jutalom begyűjtve");
+                        player.playSound(player.getLocation(), Sound.ENTITY_EXPERIENCE_ORB_PICKUP,1,1);
+
+                        new MainMenu(player, page).openMenu();
+                    }
+                    else{
+                        player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS,1,1);
+                    }
                 }
             }
         });
@@ -138,10 +159,18 @@ public class MainMenu {
 
     private void loadRewards(Gui gui, int page){
         int index = 0;
-        for(Reward reward : Main.getInstance().getRewardManager().getRewardPage(page)){
-            gui.updateItem(FREE_PASS_SLOTS[index], createRewardItem(player,reward));
+        for(Reward reward : Main.getInstance().getRewardManager().getRewardPage(page, "free")){
+            gui.updateItem(FREE_PASS_SLOTS[index], createRewardItem(player,reward, "free"));
             index++;
         }
+
+        index = 0;
+
+        for(Reward reward : Main.getInstance().getRewardManager().getRewardPage(page, "premium")){
+            gui.updateItem(PREMIUM_PASS_SLOTS[index], createRewardItem(player,reward, "premium"));
+            index++;
+        }
+
     }
 
     private GuiItem createWeeklyQuestsItem(Gui gui,Player player){
@@ -184,7 +213,7 @@ public class MainMenu {
 
         ItemStack item = quest.getQuest().getIcon();
         ItemMeta meta = item.getItemMeta();
-        meta.setDisplayName(TextFormatter.Format("&#FA9358Heti Küldetés"));
+        meta.setDisplayName(TextFormatter.Format(quest.getQuest().getDisplayName()));
 
         List<String> lore = new ArrayList<>();
         for(String line : quest.getQuest().getLore()){
@@ -200,6 +229,9 @@ public class MainMenu {
     }
 
     private GuiItem createInfoItem(Player player){
+        String tier = player.hasPermission(Main.getInstance().getPremium_permission())? "&#ffde47&lPrémium" : "&#d8d8d8&lIngyenes";
+        int level = Main.getInstance().getPlayerCache().get(player.getUniqueId()).getPassLevel();
+
         ItemStack head = new ItemStack(Material.PLAYER_HEAD);
         SkullMeta meta = (SkullMeta) head.getItemMeta();
         meta.setDisplayName(TextFormatter.Format("&#FA9358Információk"));
@@ -208,7 +240,8 @@ public class MainMenu {
 
         List<String> lore = new ArrayList<>();
         lore.add("");
-        lore.add(TextFormatter.Format("&#314158Pass szint blablabla"));
+        lore.add(TextFormatter.Format("&#D6D9CETípus: "+tier));
+        lore.add(TextFormatter.Format("&#D6D9CEElőrehaladás: &#9dcf4c&l"+level)+". szint");
         meta.setLore(lore);
         head.setItemMeta(meta);
 
