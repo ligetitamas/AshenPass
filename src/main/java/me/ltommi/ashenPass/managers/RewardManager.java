@@ -11,6 +11,7 @@ import java.util.Map;
 
 public class RewardManager {
     private Map<Integer, Reward> freePass;
+    private Map<Integer, Reward> premiumPass;
 
     public RewardManager(){
         freePass = new LinkedHashMap<>();
@@ -19,19 +20,32 @@ public class RewardManager {
         for(String rewardLevel : rewardsSection.getKeys(false)){
             freePass.put(Integer.parseInt(rewardLevel), new Reward(Integer.parseInt(rewardLevel), rewardsSection.getConfigurationSection(rewardLevel)));
         }
+
+        premiumPass = new LinkedHashMap<>();
+        rewardsSection = ConfigLoader.getPremiumRewards();
+
+        for(String rewardLevel : rewardsSection.getKeys(false)){
+            premiumPass.put(Integer.parseInt(rewardLevel), new Reward(Integer.parseInt(rewardLevel), rewardsSection.getConfigurationSection(rewardLevel)));
+        }
     }
     public int getMaxLevel(){
         return freePass.size();
     }
 
     public int getMaxPage(){
-        return (int)Math.ceil((double)(freePass.size()/5));
+        return (int)Math.ceil(freePass.size()/5);
     }
 
-    public Reward getReward(int level){
-        return freePass.get(level);
+    public Reward getReward(int level, String type){
+        if(type.equals("free")){
+            return freePass.get(level);
+        }
+        else{
+            return premiumPass.get(level);
+        }
     }
-    public List<Reward> getRewardPage(int page){
+    public List<Reward> getRewardPage(int page, String type){
+
         List<Reward> rewards = new ArrayList<>();
         int itemsPerPage = 5;
 
@@ -39,7 +53,7 @@ public class RewardManager {
         int to = page * itemsPerPage;
 
         for (int i = from; i <= to; i++) {
-            rewards.add(getReward(i));
+            rewards.add(getReward(i,type));
         }
         return rewards;
     }

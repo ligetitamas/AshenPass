@@ -30,15 +30,17 @@ public class MainMenu {
     private static final int WEEKLY_ACTIVE_SLOT = 44;
     private static final int WEEKLY_QUESTS_SLOT = 35;
     private static final int[] FREE_PASS_SLOTS = {29,30,31,32,33};
+    private static final int[] PREMIUM_PASS_SLOTS = {11,12,13,14,15};
     private static final int[] NEXT_PAGE_SLOTS = {16,25,34};
     private static final int[] PREV_PAGE_SLOTS = {10,19,28};
 
     private Player player;
 
-    private int page = 1;
+    private int page;
 
-    public MainMenu(Player player){
+    public MainMenu(Player player, int page){
         this.player = player;
+        this.page = page;
     }
 
     public void openMenu(){
@@ -99,14 +101,14 @@ public class MainMenu {
         return gui;
     }
 
-    private GuiItem createRewardItem(Player player, Reward reward){
+    private GuiItem createRewardItem(Player player, Reward reward, String type){
         ItemStack item = new ItemStack(reward.getIcon());
 
         ItemMeta meta = item.getItemMeta();
         List<String> lore = new ArrayList<>(meta.getLore());
 
         PlayerData data = Main.getInstance().getPlayerCache().get(player.getUniqueId());
-        if(data.getClaimedRewards().contains(reward.getLevel())){
+        if(data.getClaimedRewards().contains(type+reward.getLevel())){
             lore.add("");
             lore.add(ChatColor.RED+"Jutalom begyűjtve");
         }
@@ -121,15 +123,20 @@ public class MainMenu {
             event.setCancelled(true);
 
             if(MenuUtils.isPureLeftClick(event)){
-                if(data.getPassLevel()>= reward.getLevel() && !data.isRewardClaimed(reward.getLevel())){
-                    data.addClaimedReward(reward.getLevel());
-                    reward.executeReward(player);
-                    player.sendMessage(ChatColor.GREEN+"Jutalom begyűjtve");
-
-                    new MainMenu(player).openMenu();
+                if(type.equals("premium") && !player.hasPermission("ashenpass.premium.26_1")){
+                    player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS,1,1);
                 }
                 else{
-                    player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS,1,1);
+                    if(data.getPassLevel()>= reward.getLevel() && !data.isRewardClaimed(type+reward.getLevel())){
+                        data.addClaimedReward(type+reward.getLevel());
+                        reward.executeReward(player);
+                        player.sendMessage(ChatColor.GREEN+"Jutalom begyűjtve");
+
+                        new MainMenu(player, page).openMenu();
+                    }
+                    else{
+                        player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS,1,1);
+                    }
                 }
             }
         });
@@ -138,10 +145,18 @@ public class MainMenu {
 
     private void loadRewards(Gui gui, int page){
         int index = 0;
-        for(Reward reward : Main.getInstance().getRewardManager().getRewardPage(page)){
-            gui.updateItem(FREE_PASS_SLOTS[index], createRewardItem(player,reward));
+        for(Reward reward : Main.getInstance().getRewardManager().getRewardPage(page, "free")){
+            gui.updateItem(FREE_PASS_SLOTS[index], createRewardItem(player,reward, "free"));
             index++;
         }
+
+        index = 0;
+
+        for(Reward reward : Main.getInstance().getRewardManager().getRewardPage(page, "premium")){
+            gui.updateItem(PREMIUM_PASS_SLOTS[index], createRewardItem(player,reward, "premium"));
+            index++;
+        }
+
     }
 
     private GuiItem createWeeklyQuestsItem(Gui gui,Player player){

@@ -13,7 +13,7 @@ public class PlayerData {
     private ArrayList<ActiveQuest> dailyQuests;
     private ArrayList<QuestDefinition> weeklyCompletedQuests;
     private ActiveQuest weeklyActiveQuest;
-    private ArrayList<Integer> claimedRewards;
+    private ArrayList<String> claimedRewards;
     private int passXp;
     private boolean toggleScoreboard;
 
@@ -21,7 +21,7 @@ public class PlayerData {
     private int completed_weekly;
     private int completed_all;
 
-    public PlayerData(UUID uuid, ArrayList<ActiveQuest> quests, ArrayList<QuestDefinition> weeklyCompletedQuests, ActiveQuest weeklyActiveQuest, int bpXp, ArrayList<Integer> claimedRewards, boolean toggleScoreboard, int completed_daily, int completed_weekly) {
+    public PlayerData(UUID uuid, ArrayList<ActiveQuest> quests, ArrayList<QuestDefinition> weeklyCompletedQuests, ActiveQuest weeklyActiveQuest, int bpXp, ArrayList<String> claimedRewards, boolean toggleScoreboard, int completed_daily, int completed_weekly) {
         this.uuid = uuid;
         this.dailyQuests = quests;
         this.weeklyCompletedQuests = weeklyCompletedQuests;
@@ -63,13 +63,13 @@ public class PlayerData {
     public int getPassLevel(){
         return passXp/1000;
     }
-    public ArrayList<Integer> getClaimedRewards(){
+    public ArrayList<String> getClaimedRewards(){
         return claimedRewards;
     }
-    public void addClaimedReward(int level){
+    public void addClaimedReward(String level){
         claimedRewards.add(level);
     }
-    public boolean isRewardClaimed(int level){
+    public boolean isRewardClaimed(String level){
         return claimedRewards.contains(level);
     }
     public boolean getIsScoreboard() {

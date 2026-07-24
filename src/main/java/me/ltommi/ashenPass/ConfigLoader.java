@@ -73,6 +73,12 @@ public class ConfigLoader {
         return rewardConfig.getConfigurationSection("rewards");
     }
 
+    public static ConfigurationSection getPremiumRewards() {
+        File file = new File(Main.getInstance().getDataFolder(), "premiumPass.yml");
+        FileConfiguration rewardConfig = YamlConfiguration.loadConfiguration(file);
+        return rewardConfig.getConfigurationSection("rewards");
+    }
+
     public static void saveDailyQuest(String id){
         FileConfiguration config = Main.getInstance().getConfig();
 
