@@ -181,7 +181,7 @@ public class MainMenu {
 
         GuiItem guiItem = ItemBuilder.from(item).asGuiItem(event -> {
             new WeeklyQuestsMenu(player, QuestCategory.FAVAGO).openMenu();
-        });;
+        });
         return guiItem;
     }
 
@@ -218,12 +218,21 @@ public class MainMenu {
         List<String> lore = new ArrayList<>();
         for(String line : quest.getQuest().getLore()){
             lore.add(TextFormatter.Format(line));
+
         }
         lore.add(ChatColor.WHITE+""+quest.getProgress()+"/"+quest.getQuest().getRequiredAmount());
+        lore.add("");
+        lore.add(TextFormatter.Format("&cJobb Klikk a feladáshoz"));
         meta.setLore(lore);
         item.setItemMeta(meta);
 
-        GuiItem guiItem = ItemBuilder.from(item).asGuiItem();
+        GuiItem guiItem = ItemBuilder.from(item).asGuiItem(event -> {
+            if(event.isRightClick()){
+                PlayerData data = Main.getInstance().getPlayerCache().get(player.getUniqueId());
+                data.setWeeklyActiveQuest(null);
+                new MainMenu(player, page).openMenu();
+            }
+        });
 
         return guiItem;
     }
