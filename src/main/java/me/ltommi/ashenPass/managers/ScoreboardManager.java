@@ -70,7 +70,7 @@ public class ScoreboardManager {
         obj.getScore(TextFormatter.Format("&a&a&a&a&a&a")).setScore(2);
         if(data.getWeeklyActiveQuest()!=null){
             ActiveQuest quest = data.getWeeklyActiveQuest();
-            obj.getScore(TextFormatter.Format("  "+quest.getQuest().getDisplayName() + quest.getProgress())+"/"+quest.getQuest().getRequiredAmount()).setScore(1);
+            obj.getScore(TextFormatter.Format("  "+quest.getQuest().getDisplayName() + " &6" + quest.getProgress())+ "/" +quest.getQuest().getRequiredAmount()).setScore(1);
         }
         else{
             obj.getScore(TextFormatter.Format("  &c--------------")).setScore(1);
