@@ -115,15 +115,16 @@ public class WeeklyQuestsMenu {
     }
 
     private GuiItem createQuestItem(QuestDefinition quest){
-        ItemStack item = quest.getIcon();
+        boolean isCompleted = playerData.getWeeklyCompletedQuests().contains(quest);
+
+        ItemStack item = isCompleted ? IAHelper.getItem("ashen_gui:tick") : quest.getIcon();
         ItemMeta meta = item.getItemMeta();
         meta.setDisplayName(quest.getDisplayName());
-        List<String> lore = new ArrayList<>(quest.getLore());
+        List<String> lore = isCompleted? new ArrayList<>() : new ArrayList<>(quest.getLore());
 
         if(playerData.getWeeklyCompletedQuests().contains(quest)){
             lore.add("");
             lore.add(ChatColor.GREEN+"Küldetés Teljesítve");
-            meta.setEnchantmentGlintOverride(true);
         }
         meta.setLore(lore);
 
