@@ -29,7 +29,7 @@ public class BlockBreakListener implements Listener {
 
             if (quest.getType() != QuestType.BREAK_BLOCK) continue;
 
-            if (!quest.getTarget().equals(event.getBlock().getType().name())) continue;
+            if (!quest.isTarget(event.getBlock().getType().name())) continue;
 
             Material placedType = Main.getInstance().getBlockCache().get(event.getBlock().getLocation());
 
@@ -45,7 +45,7 @@ public class BlockBreakListener implements Listener {
 
             if (quest.getType() != QuestType.BREAK_BLOCK) return;
 
-            if (!quest.getTarget().equals(event.getBlock().getType().name())) return;
+            if (!quest.isTarget((event.getBlock().getType().name()))) return;
 
             Material placedType = Main.getInstance().getBlockCache().get(event.getBlock().getLocation());
 

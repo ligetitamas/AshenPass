@@ -35,7 +35,7 @@ public class CropHarvestListener implements Listener {
 
             if (quest.getType() != QuestType.HARVEST_CROP) continue;
 
-            if (!quest.getTarget().equals(event.getBlock().getType().name())) continue;
+            if (!quest.isTarget((event.getBlock().getType().name()))) continue;
 
             activeQuest.incrementProgress(player);
         }
@@ -46,7 +46,7 @@ public class CropHarvestListener implements Listener {
 
             if (quest.getType() != QuestType.HARVEST_CROP) return;
 
-            if (!quest.getTarget().equals(event.getBlock().getType().name())) return;
+            if (!quest.isTarget((event.getBlock().getType().name()))) return;
 
             activeQuest.incrementProgress(player);
         }

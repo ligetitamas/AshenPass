@@ -27,7 +27,7 @@ public class EntityBreedListener implements Listener {
 
             if (quest.getType() != QuestType.BREED) continue;
 
-            if (!quest.getTarget().equals(event.getEntity().getType().name()) || !quest.getTarget().equals("ANY") ) continue;
+            if (!quest.isTarget(event.getEntity().getType().name()) || !quest.isTarget("ANY")) continue;
 
             activeQuest.incrementProgress(player);
 
@@ -39,10 +39,10 @@ public class EntityBreedListener implements Listener {
 
             if (quest.getType() != QuestType.BREED) return;
 
-            if(quest.getTarget().equals("ANY")){
+            if(quest.isTarget("ANY")){
                 activeQuest.incrementProgress(player);
             }
-            else if (quest.getTarget().equals(event.getEntity().getType().name())){
+            else if (quest.isTarget(event.getEntity().getType().name())){
                 activeQuest.incrementProgress(player);
             }
         }

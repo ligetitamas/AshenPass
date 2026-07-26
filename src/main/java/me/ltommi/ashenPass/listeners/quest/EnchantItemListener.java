@@ -13,6 +13,7 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.enchantment.EnchantItemEvent;
 
+import java.util.HashMap;
 import java.util.Map;
 
 public class EnchantItemListener implements Listener {
@@ -32,11 +33,16 @@ public class EnchantItemListener implements Listener {
 
             Map<Enchantment, Integer> enchants = event.getEnchantsToAdd();
 
-            if (quest.getTarget().equals("ANY") ){
+            if (quest.isTarget("ANY")){
                 activeQuest.incrementProgress(player);
             }
-            else if(enchants.containsKey(Registry.ENCHANTMENT.get(NamespacedKey.minecraft(quest.getTarget().toLowerCase())))){
-                activeQuest.incrementProgress(player);
+            else{
+                for(Map.Entry<Enchantment, Integer> enchant : enchants.entrySet()){
+                    if(quest.isTarget(enchant.getKey().getKeyOrThrow().getKey())){
+                        activeQuest.incrementProgress(player);
+                        return;
+                    }
+                }
             }
         }
         if(data.getWeeklyActiveQuest() != null){
@@ -48,11 +54,16 @@ public class EnchantItemListener implements Listener {
 
             Map<Enchantment, Integer> enchants = event.getEnchantsToAdd();
 
-            if (quest.getTarget().equals("ANY") ){
+            if (quest.isTarget("ANY")){
                 activeQuest.incrementProgress(player);
             }
-            else if(enchants.containsKey(Registry.ENCHANTMENT.get(NamespacedKey.minecraft(quest.getTarget().toLowerCase())))){
-                activeQuest.incrementProgress(player);
+            else{
+                for(Map.Entry<Enchantment, Integer> enchant : enchants.entrySet()){
+                    if(quest.isTarget(enchant.getKey().getKeyOrThrow().getKey())){
+                        activeQuest.incrementProgress(player);
+                        return;
+                    }
+                }
             }
         }
 

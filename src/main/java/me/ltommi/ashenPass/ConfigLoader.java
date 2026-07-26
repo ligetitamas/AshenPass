@@ -25,7 +25,7 @@ public class ConfigLoader {
                 questSection.getString("icon"),
                 questSection.getStringList("lore"),
                 QuestType.valueOf(questSection.getString("type")),
-                questSection.getString("target"),
+                questSection.getStringList("target"),
                 questSection.getInt("amount"),
                 questSection.getInt("xp"),
                 questSection.getInt("money")
@@ -63,7 +63,7 @@ public class ConfigLoader {
                     questSection.getString("icon"),
                     questSection.getStringList("lore"),
                     QuestType.valueOf(questSection.getString("type")),
-                    questSection.getString("target"),
+                    questSection.getStringList("target"),
                     questSection.getInt("amount"),
                     questSection.getInt("xp"),
                     questSection.getInt("money")

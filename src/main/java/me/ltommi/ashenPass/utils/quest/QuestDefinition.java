@@ -14,14 +14,14 @@ public class QuestDefinition {
     private final String icon;
     private final List<String> lore;
     private final QuestType type;
-    private final String target;
+    private final List<String> target;
 
     private final int requiredAmount;
 
     private final int xpReward;
     private final double moneyReward;
 
-    public QuestDefinition(QuestCategory category, String id, String displayName, String icon, List<String> lore, QuestType type, String target, int requiredAmount, int xpReward, double moneyReward) {
+    public QuestDefinition(QuestCategory category, String id, String displayName, String icon, List<String> lore, QuestType type, List<String> target, int requiredAmount, int xpReward, double moneyReward) {
         this.category = category;
         this.id = id;
         this.displayName = displayName;
@@ -42,7 +42,7 @@ public class QuestDefinition {
     public ItemStack getIcon(){ return new ItemStack(Material.valueOf(icon));}
     public List<String> getLore(){return lore;}
     public QuestType getType() { return type; }
-    public String getTarget() { return target; }
+    public boolean isTarget(String id) { return target.contains(id); }
     public int getRequiredAmount() { return requiredAmount; }
     public int getXpReward() { return xpReward; }
     public double getMoneyReward() { return moneyReward; }
