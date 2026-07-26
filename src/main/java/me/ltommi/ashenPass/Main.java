@@ -1,6 +1,5 @@
 package me.ltommi.ashenPass;
 
-import me.ltommi.ashenCore.modules.ConfigManager;
 import me.ltommi.ashenPass.listeners.cache.BlockPlaceListener;
 import me.ltommi.ashenPass.listeners.cache.PlayerJoinListener;
 import me.ltommi.ashenPass.listeners.cache.PlayerQuitListener;
@@ -28,7 +27,10 @@ public final class Main extends JavaPlugin {
     private Map<QuestCategory, ConfigurationSection> categoryConfigs;
     private RewardManager rewardManager;
     private ScoreboardManager scoreboardManager;
-    private String premium_permission;
+
+    private String PREMIUM_PERMISSION;
+
+    private static final int MAX_WEEKLY_XP = 5;
 
     @Override
     public void onEnable() {
@@ -59,7 +61,7 @@ public final class Main extends JavaPlugin {
 
         categoryConfigs = ConfigLoader.getCategories();
 
-        premium_permission = ConfigLoader.getPremiumPermission();
+        PREMIUM_PERMISSION = ConfigLoader.getPremiumPermission();
 
         VaultEconomy.init(this);
 
@@ -114,6 +116,9 @@ public final class Main extends JavaPlugin {
         return categoryConfigs;
     }
     public String getPremium_permission(){
-        return premium_permission;
+        return PREMIUM_PERMISSION;
+    }
+    public int getMaxWeeklyXp(){
+        return MAX_WEEKLY_XP;
     }
 }

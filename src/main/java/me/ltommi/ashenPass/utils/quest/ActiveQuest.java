@@ -66,8 +66,12 @@ public class ActiveQuest {
     }
 
     private void giveReward(Player player){
+        PlayerData data = Main.getInstance().getPlayerCache().get(player.getUniqueId());
         VaultEconomy.give(player, quest.getMoneyReward());
-        Main.getInstance().getPlayerCache().get(player.getUniqueId()).addPassXp(quest.getXpReward());
+
+        if(data.getWeeklyCompletedQuests().size() <= Main.getInstance().getMaxWeeklyXp()){
+            data.addPassXp(quest.getXpReward());
+        }
     }
 
 }
