@@ -186,7 +186,7 @@ public class MainMenu {
     }
 
     private GuiItem createDailyItem(ActiveQuest quest, int index){
-        ItemStack item = quest.getQuest().getIcon();
+        ItemStack item = quest.isCompleted() ? IAHelper.getItem("ashen_gui:checkbox_tick") :  IAHelper.getItem("ashen_gui:checkbox");
         ItemMeta meta = item.getItemMeta();
         meta.setDisplayName(TextFormatter.Format("&#FA9358&l&l#"+(index+1)+"&r&#FA9358&l Küldetés"));
 
@@ -197,7 +197,6 @@ public class MainMenu {
         if(quest.isCompleted()){
             lore.add("");
             lore.add(ChatColor.GREEN+"Küldetés Teljesítve");
-            meta.setEnchantmentGlintOverride(true);
         }
         else{
             lore.add("");
