@@ -43,6 +43,9 @@ public class QuestDefinition {
     public List<String> getLore(){return lore;}
     public QuestType getType() { return type; }
     public boolean isTarget(String id) { return target.contains(id); }
+    public List<String>getTarget(){
+        return target;
+    }
     public int getRequiredAmount() { return requiredAmount; }
     public int getXpReward() { return xpReward; }
     public double getMoneyReward() { return moneyReward; }

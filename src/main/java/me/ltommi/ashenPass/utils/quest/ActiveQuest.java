@@ -42,7 +42,7 @@ public class ActiveQuest {
         Main.getInstance().getScoreboardManager().update(player);
     }
 
-    private void completeQuest(Player player){
+    public void completeQuest(Player player){
         isCompleted = true;
 
         PlayerData data = Main.getInstance().getPlayerCache().get(player.getUniqueId());
