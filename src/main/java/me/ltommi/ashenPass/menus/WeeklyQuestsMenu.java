@@ -31,7 +31,7 @@ public class WeeklyQuestsMenu {
     private final PlayerData playerData;
     private final QuestCategory selectedCategory;
     private static int[] CATEGORY_SLOTS= {10,11,12,13,14,15,16};
-    private static  int[] QUEST_SLOTS = { 19,20,21,22,23,24,25,28,29,30,31,32,33,34,37,38,39,40,41,42};
+    private static  int[] QUEST_SLOTS = { 19,20,21,22,23,24,25,28,29,30,31,32,33,34,37,38,39,40,41,42, 43};
     private static int INFO_SLOT = 17;
     private static int WEEKLY_ACTIVE_SLOT = 44;
     private static int BACK_SLOT = 35;
@@ -103,7 +103,7 @@ public class WeeklyQuestsMenu {
     private GuiItem createBackItem(){
         ItemStack item = IAHelper.getItem("ashen_gui:arrow_back");
         ItemMeta meta = item.getItemMeta();
-        meta.setDisplayName(TextFormatter.Format("&#FA9358vissza a főmenübe"));
+        meta.setDisplayName(TextFormatter.Format("&#FA9358&lvissza a főmenübe"));
         item.setItemMeta(meta);
         GuiItem guiItem = ItemBuilder.from(item).asGuiItem(event -> {
             event.setCancelled(true);
@@ -119,10 +119,14 @@ public class WeeklyQuestsMenu {
 
         ItemStack item = isCompleted ? IAHelper.getItem("ashen_gui:tick") : quest.getIcon();
         ItemMeta meta = item.getItemMeta();
-        meta.setDisplayName(quest.getDisplayName());
-        List<String> lore = isCompleted? new ArrayList<>() : new ArrayList<>(quest.getLore());
+        meta.setDisplayName(TextFormatter.Format(quest.getDisplayName()));
+        List<String> lore = new ArrayList<>();
 
-        if(playerData.getWeeklyCompletedQuests().contains(quest)){
+        for(String line : quest.getLore()){
+            lore.add(TextFormatter.Format(line));
+        }
+
+        if(isCompleted){
             lore.add("");
             lore.add(ChatColor.GREEN+"Küldetés Teljesítve");
         }
@@ -133,11 +137,12 @@ public class WeeklyQuestsMenu {
         GuiItem guiItem = ItemBuilder.from(item).asGuiItem(event -> {
             event.setCancelled(true);
             if(MenuUtils.isPureLeftClick(event)){
-                if(playerData.getWeeklyCompletedQuests().contains(quest) || playerData.getWeeklyActiveQuest() != null){
+                if(isCompleted || playerData.getWeeklyActiveQuest() != null){
                     player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS,1,1);
                     return;
                 }
                 Main.getInstance().getWeeklyManager().activateQuest(player,quest);
+                player.playSound(player.getLocation(), Sound.ENTITY_EXPERIENCE_ORB_PICKUP,1,1);
                 new WeeklyQuestsMenu(player, selectedCategory).openMenu();
             }
         });
@@ -148,14 +153,14 @@ public class WeeklyQuestsMenu {
 
         ItemStack item = quest.getQuest().getIcon();
         ItemMeta meta = item.getItemMeta();
-        meta.setDisplayName(TextFormatter.Format("&#FA9358Heti Küldetés"));
+        meta.setDisplayName(TextFormatter.Format(quest.getQuest().getDisplayName()));
 
         List<String> lore = new ArrayList<>();
         for(String line : quest.getQuest().getLore()){
             lore.add(TextFormatter.Format(line));
         }
-        lore.add(ChatColor.WHITE+""+quest.getProgress()+"/"+quest.getQuest().getRequiredAmount());
         lore.add("");
+        lore.add(TextFormatter.Format("&#D6D9CEÁllapot: &a"+quest.getProgress()+"/"+quest.getQuest().getRequiredAmount()));
         lore.add(TextFormatter.Format("&cJobb Klikk a feladáshoz"));
         meta.setLore(lore);
         item.setItemMeta(meta);
@@ -177,7 +182,7 @@ public class WeeklyQuestsMenu {
 
         ItemStack head = new ItemStack(Material.PLAYER_HEAD);
         SkullMeta meta = (SkullMeta) head.getItemMeta();
-        meta.setDisplayName(TextFormatter.Format("&#FA9358Információk"));
+        meta.setDisplayName(TextFormatter.Format("&#FA9358&lInformációk"));
 
         meta.setOwningPlayer(player);
 
@@ -185,6 +190,8 @@ public class WeeklyQuestsMenu {
         lore.add("");
         lore.add(TextFormatter.Format("&#D6D9CETípus: "+tier));
         lore.add(TextFormatter.Format("&#D6D9CEElőrehaladás: &#9dcf4c&l"+level)+". szint");
+        int limit = Main.getInstance().getMaxWeeklyXp() - Main.getInstance().getPlayerCache().get(player.getUniqueId()).getWeeklyCompletedQuests().size();
+        lore.add(TextFormatter.Format("&#D6D9CEHeti előrehaladás limit: &a&l"+limit));
         meta.setLore(lore);
         head.setItemMeta(meta);
 

@@ -30,7 +30,7 @@ public final class Main extends JavaPlugin {
 
     private String PREMIUM_PERMISSION;
 
-    private static final int MAX_WEEKLY_XP = 5;
+    private static final int MAX_WEEKLY_XP = 10;
 
     @Override
     public void onEnable() {

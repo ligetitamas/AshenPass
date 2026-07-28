@@ -176,7 +176,7 @@ public class MainMenu {
     private GuiItem createWeeklyQuestsItem(Gui gui,Player player){
         ItemStack item = new ItemStack(Material.CRAFTING_TABLE);
         ItemMeta meta = item.getItemMeta();
-        meta.setDisplayName(TextFormatter.Format("&#FA9358Heti Küldetések"));
+        meta.setDisplayName(TextFormatter.Format("&#FA9358&lHeti Küldetések"));
         item.setItemMeta(meta);
 
         GuiItem guiItem = ItemBuilder.from(item).asGuiItem(event -> {
@@ -188,18 +188,20 @@ public class MainMenu {
     private GuiItem createDailyItem(ActiveQuest quest, int index){
         ItemStack item = quest.getQuest().getIcon();
         ItemMeta meta = item.getItemMeta();
-        meta.setDisplayName(TextFormatter.Format("&#FA9358#"+(index+1)+" Küldetés"));
+        meta.setDisplayName(TextFormatter.Format("&#FA9358&l&l#"+(index+1)+"&r&#FA9358&l Küldetés"));
 
         List<String> lore = new ArrayList<>();
         for(String line : quest.getQuest().getLore()){
             lore.add(TextFormatter.Format(line));
         }
-        lore.add(ChatColor.WHITE+""+quest.getProgress()+"/"+quest.getQuest().getRequiredAmount());
-
         if(quest.isCompleted()){
             lore.add("");
             lore.add(ChatColor.GREEN+"Küldetés Teljesítve");
             meta.setEnchantmentGlintOverride(true);
+        }
+        else{
+            lore.add("");
+            lore.add(TextFormatter.Format("&#D6D9CEÁllapot: &a"+quest.getProgress()+"/"+quest.getQuest().getRequiredAmount()));
         }
         meta.setLore(lore);
 
@@ -220,8 +222,8 @@ public class MainMenu {
             lore.add(TextFormatter.Format(line));
 
         }
-        lore.add(ChatColor.WHITE+""+quest.getProgress()+"/"+quest.getQuest().getRequiredAmount());
         lore.add("");
+        lore.add(TextFormatter.Format("&#D6D9CEÁllapot: &a"+quest.getProgress()+"/"+quest.getQuest().getRequiredAmount()));
         lore.add(TextFormatter.Format("&cJobb Klikk a feladáshoz"));
         meta.setLore(lore);
         item.setItemMeta(meta);
@@ -243,14 +245,16 @@ public class MainMenu {
 
         ItemStack head = new ItemStack(Material.PLAYER_HEAD);
         SkullMeta meta = (SkullMeta) head.getItemMeta();
-        meta.setDisplayName(TextFormatter.Format("&#FA9358Információk"));
+        meta.setDisplayName(TextFormatter.Format("&#FA9358&lInformációk"));
 
         meta.setOwningPlayer(player);
 
         List<String> lore = new ArrayList<>();
         lore.add("");
         lore.add(TextFormatter.Format("&#D6D9CETípus: "+tier));
-        lore.add(TextFormatter.Format("&#D6D9CEElőrehaladás: &#9dcf4c&l"+level)+". szint");
+        lore.add(TextFormatter.Format("&#D6D9CEElőrehaladás: &#9dcf4c&l"+level+". szint"));
+        int limit = Main.getInstance().getMaxWeeklyXp() - Main.getInstance().getPlayerCache().get(player.getUniqueId()).getWeeklyCompletedQuests().size();
+        lore.add(TextFormatter.Format("&#D6D9CEHeti előrehaladás limit: &a&l"+limit));
         meta.setLore(lore);
         head.setItemMeta(meta);
 
