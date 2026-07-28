@@ -15,12 +15,14 @@ import java.util.List;
 public class Reward {
     private int level;
     private ItemStack icon;
+    private int amount;
     private ArrayList<String> commands;
     private String name;
 
     public Reward(int level,ConfigurationSection section){
         this.level = level;
         this.name = section.getString("display_name");
+        this.amount = section.getInt("amount", 1);
 
         String iconID = section.getString("icon");
         ItemStack icon;
@@ -28,7 +30,7 @@ public class Reward {
             icon = IAHelper.getItem(iconID);
         }
         else{
-            icon = new ItemStack(Material.valueOf(iconID.toUpperCase()));
+            icon = new ItemStack(Material.valueOf(iconID.toUpperCase()), amount);
         }
         ItemMeta meta = icon.getItemMeta();
         meta.setDisplayName(TextFormatter.Format(name));
