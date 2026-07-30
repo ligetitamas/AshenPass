@@ -28,6 +28,7 @@ public class Reward {
         ItemStack icon;
         if(iconID.contains(":")){
             icon = IAHelper.getItem(iconID);
+            icon.setAmount(amount);
         }
         else{
             icon = new ItemStack(Material.valueOf(iconID.toUpperCase()), amount);

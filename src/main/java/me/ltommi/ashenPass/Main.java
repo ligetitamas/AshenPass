@@ -85,6 +85,10 @@ public final class Main extends JavaPlugin {
         getServer().getPluginManager().registerEvents(new EntityDeathListener(), this);
         getServer().getPluginManager().registerEvents(new PlayerFishListener(), this);
 
+        getServer().getPluginManager().registerEvents(new EntityPickupListener(), this);
+        getServer().getPluginManager().registerEvents(new InventoryClickListener(), this);
+        getServer().getPluginManager().registerEvents(new InventoryDragListener(), this);
+
         getLogger().info("AshenPass enabled");
     }
 

@@ -12,6 +12,7 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.PlayerInventory;
 
 public class InventoryClickListener implements Listener {
     @EventHandler
@@ -26,14 +27,22 @@ public class InventoryClickListener implements Listener {
             QuestDefinition quest = activeQuest.getQuest();
             if (quest.getType() != QuestType.COLLECT_ITEM) continue;
 
-            for(String target : quest.getTarget()){
-                if(player.getInventory().containsAtLeast(new ItemStack(Material.valueOf(target)), quest.getRequiredAmount())){
-                    Bukkit.getScheduler().runTask(Main.getInstance(), () -> {
+            Bukkit.getScheduler().runTask(Main.getInstance(), () -> {
+                for (String target : quest.getTarget()) {
+                    ItemStack item = new ItemStack(Material.valueOf(target));
+                    if (player.getInventory().containsAtLeast(item, quest.getRequiredAmount())) {
+
+                        PlayerInventory inv = player.getInventory();
+
+                        for (int i = 0; i < quest.getRequiredAmount(); i++) {
+                            inv.removeItem(item);
+                        }
+
                         activeQuest.completeQuest(player);
-                    });
+                    }
                     break;
                 }
-            }
+            });
         }
 
         if(data.getWeeklyActiveQuest() != null){
@@ -41,14 +50,22 @@ public class InventoryClickListener implements Listener {
 
             QuestDefinition quest = activeQuest.getQuest();
             if (quest.getType() != QuestType.COLLECT_ITEM) return;
-            for(String target : quest.getTarget()){
-                if(player.getInventory().containsAtLeast(new ItemStack(Material.valueOf(target)), quest.getRequiredAmount())){
-                    Bukkit.getScheduler().runTask(Main.getInstance(), () -> {
+            Bukkit.getScheduler().runTask(Main.getInstance(), () -> {
+                for (String target : quest.getTarget()) {
+                    ItemStack item = new ItemStack(Material.valueOf(target));
+                    if (player.getInventory().containsAtLeast(item, quest.getRequiredAmount())) {
+
+                        PlayerInventory inv = player.getInventory();
+
+                        for (int i = 0; i < quest.getRequiredAmount(); i++) {
+                            inv.removeItem(item);
+                        }
+
                         activeQuest.completeQuest(player);
-                    });
-                    return;
+                    }
+                    break;
                 }
-            }
+            });
         }
     }
 }
