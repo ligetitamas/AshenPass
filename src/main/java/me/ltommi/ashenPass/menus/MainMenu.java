@@ -34,6 +34,7 @@ public class MainMenu {
     private static final int[] PREMIUM_PASS_SLOTS = {11,12,13,14,15};
     private static final int[] NEXT_PAGE_SLOTS = {16,25,34};
     private static final int[] PREV_PAGE_SLOTS = {10,19,28};
+    private static final int[] XP_BAR_SLOTS = {47,48,49,50,51};
 
     private Player player;
 
@@ -98,6 +99,8 @@ public class MainMenu {
         if(weeklyQuest != null){
             gui.setItem(WEEKLY_ACTIVE_SLOT, createWeeklyActiveItem(weeklyQuest));
         }
+
+        renderXpBar(gui);
 
         return gui;
     }
@@ -260,5 +263,32 @@ public class MainMenu {
         GuiItem guiItem = ItemBuilder.from(head).asGuiItem();
 
         return guiItem;
+    }
+
+    private void renderXpBar(Gui gui){
+        int xp = Main.getInstance().getPlayerCache().get(player.getUniqueId()).getPassXp() % 1000;
+        GuiItem left = ItemBuilder.from(getxpBarItem("left", xp)).asGuiItem();
+        GuiItem middle = ItemBuilder.from(getxpBarItem("middle", xp)).asGuiItem();
+        GuiItem right = ItemBuilder.from(getxpBarItem("right", xp)).asGuiItem();
+        ArrayList<GuiItem> xpbar = new ArrayList<>();
+        xpbar.add(left);
+        xpbar.add(middle);
+        xpbar.add(middle);
+        xpbar.add(middle);
+        xpbar.add(right);
+
+        for(int i = 0; i<= Math.min(xp/200,5); i++){
+            gui.setItem(XP_BAR_SLOTS[i], xpbar.get(i));
+        }
+    }
+
+    private ItemStack getxpBarItem(String side, int xp){
+        ItemStack item = IAHelper.getItem("ashen_gui:xpbar_"+side);
+        ItemMeta meta = item.getItemMeta();
+
+        meta.setDisplayName(TextFormatter.Format("&#9dcf4c"+xp+"/1000 xp"));
+        item.setItemMeta(meta);
+
+        return item;
     }
 }
